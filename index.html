@@ -309,6 +309,10 @@ label.btn{cursor:pointer}
 .tuchk{display:flex;align-items:center;gap:8px;margin:8px 0 0;font-size:14px;color:var(--ink2);cursor:pointer}
 .tuchk input{width:20px;height:20px;margin:0;flex:none}
 .tl .t.tu{font-size:12px;line-height:1.25}
+/* 기록 칸 아래쪽: 사진·앨범·저장 버튼은 아래 메뉴줄 바로 위에 늘 보이게 */
+.rpfoot{position:sticky;bottom:calc(66px + env(safe-area-inset-bottom));z-index:5;display:flex;gap:8px;align-items:center;margin:12px -14px -14px;padding:10px 14px 12px;background:var(--surface);border-top:1px solid var(--line);border-radius:0 0 18px 18px}
+.rpfoot .pbtn{flex:0 0 auto;padding-left:12px;padding-right:12px;white-space:nowrap}
+.rpfoot [data-act="psave"]{flex:1;min-width:0}
 
 </style>
 </head>
@@ -434,7 +438,7 @@ function desc(r) {
 const COLS = ['children', 'partners', 'days', 'tori', 'meta'];
 const TRIAL = true;
 const PWA = true; // 휴대폰 설치용(PWA)으로 묶을 때 build.cjs가 true로 바꿔요.
-const APP_VER = '2026.12.15-11'; // 고칠 때마다 올리기 (pwa/sw.js의 VERSION도 같이)
+const APP_VER = '2026.12.15-12'; // 고칠 때마다 올리기 (pwa/sw.js의 VERSION도 같이)
 const NOLOGIN = true; // 로그인 없는 시험판으로 묶을 때 build.cjs가 true로 바꿔요. 기록은 이 기기(브라우저)에만 저장해요. // 시험판으로 묶을 때 build.cjs가 true로 바꿔요. 시험판은 기록을 계정마다 따로 저장해요.
 const Store = {
   mode: 'loading', db: null, slow: false, ver: 0, uid: null, noId: false, canWrite: null,
@@ -1485,10 +1489,10 @@ function panelHtml() {
   if (it.f === 'food') fields = `<div class="field"><span class="lab">먹은 양 (선택)</span>${chipsHtml('amt', AMT, null)}</div>` + memoBox('f-food', '무엇을 얼마나 먹었나요? 간단하게 기록해 주세요.', '', '무엇을 먹었나요');
   else if (it.f === 'text') fields = memoBox('f-note', it.ph || '간단하게 기록해 주세요.', '', '내용');
   else fields = fieldsHtml(k, pre, '') + memoBox('f-note', '간단하게 기록해 주세요. (선택)', '', '메모');
-  const photo = it.photo ? `<div class="field"><span class="lab">사진 (선택)</span><div class="row"><label class="btn sm"><input type="file" accept="image/*" capture="environment" data-photo-in hidden>📷 사진 찍기</label><label class="btn sm"><input type="file" accept="image/*" data-photo-in hidden>🖼️ 앨범에서</label></div><p class="hint" style="margin:6px 0 0">${k === 'poo' ? '기저귀 속 변만 보이게 찍어 주세요. 변 색이 걱정될 때 진료에서 보여 줄 수 있어요. ' : ''}목욕·맨몸 사진은 올리지 말아 주세요. 사진은 위치 정보를 지우고 작게 줄여 저장해요.</p><div data-sec="pthumb">${pthumbHtml()}</div></div>` : '';
+  const photo = it.photo ? `<div class="field"><span class="lab">사진 (선택)</span><p class="hint" style="margin:0">아래 📷 사진·🖼️ 앨범 버튼으로 붙일 수 있어요. ${k === 'poo' ? '기저귀 속 변만 보이게 찍어 주세요. 변 색이 걱정될 때 진료에서 보여 줄 수 있어요. ' : ''}목욕·맨몸 사진은 올리지 말아 주세요. 사진은 위치 정보를 지우고 작게 줄여 저장해요.</p><div data-sec="pthumb">${pthumbHtml()}</div></div>` : '';
   return `<div class="rpanel"><div class="rphead"><b><span aria-hidden="true">${it.em}</span> ${esc(ch.name)}의 ${esc(tile.ks.length > 1 ? tile.n : it.n)} 기록</b><button class="iconbtn" data-act="pclose" aria-label="기록 칸 닫기">${icon('x')}</button></div>
 ${sub}${when}${fields}${photo}${hint ? `<p class="hint" style="margin:-4px 0 10px">${esc(hint)}</p>` : ''}
-<button class="btn primary block" data-act="psave">기록 저장</button></div>`;
+<div class="rpfoot">${it.photo ? '<label class="btn pbtn"><input type="file" accept="image/*" capture="environment" data-photo-in hidden>📷 사진</label><label class="btn pbtn"><input type="file" accept="image/*" data-photo-in hidden>🖼️ 앨범</label>' : ''}<button class="btn primary" data-act="psave">기록 저장</button></div></div>`;
 }
 function canSeePhoto(r) { const m = me(); return m.role !== 'partner' || !!(r.by && r.by.pid && r.by.pid === m.pid); }
 function toriLineHtml(cid) {
