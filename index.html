@@ -432,7 +432,7 @@ function desc(r) {
 const COLS = ['children', 'partners', 'days', 'tori', 'meta'];
 const TRIAL = true;
 const PWA = true; // 휴대폰 설치용(PWA)으로 묶을 때 build.cjs가 true로 바꿔요.
-const APP_VER = '2026.12.15-9'; // 고칠 때마다 올리기 (pwa/sw.js의 VERSION도 같이)
+const APP_VER = '2026.12.15-10'; // 고칠 때마다 올리기 (pwa/sw.js의 VERSION도 같이)
 const NOLOGIN = true; // 로그인 없는 시험판으로 묶을 때 build.cjs가 true로 바꿔요. 기록은 이 기기(브라우저)에만 저장해요. // 시험판으로 묶을 때 build.cjs가 true로 바꿔요. 시험판은 기록을 계정마다 따로 저장해요.
 const Store = {
   mode: 'loading', db: null, slow: false, ver: 0, uid: null, noId: false, canWrite: null,
@@ -1569,6 +1569,7 @@ VIEWS.care = {
 <section class="card who"><h2>${icon('user')}사용하는 사람 바꾸기</h2><div class="chips" data-sec="who"></div></section>`;
     } else {
       main.innerHTML = `<section class="card who"><h2>${icon('user')}지금 사용하는 사람</h2><div class="chips" data-sec="who"></div><p class="muted small" style="margin:8px 0 0">이 기기에서 누가 기록하는지 골라요. 기록에 이름이 함께 남아요.</p></section>
+<section class="card"><h2>${icon('send')}인수인계 보내기</h2><p class="muted" style="margin:0 0 10px">밤사이나 오늘 기록을 정리해서 선생님이나 가족에게 카카오톡으로 보내요.</p><button class="btn primary block" data-act="ho-open">${icon('send')}인수인계 보내기</button></section>
 <section class="card"><h2>${icon('care')}함께하는 돌봄<button class="btn primary sm h2act" data-act="partner-new">${icon('plus')}추가</button></h2><div data-sec="plist"></div></section>
 <section class="card"><h2>${icon('users')}가족·선생님 초대</h2>${TRIAL ? '<p class="muted" style="margin:0">' + (NOLOGIN ? '로그인 없는 시험판은 기록이 이 기기에만 저장돼서,' : '시험판에서는 기록이 계정마다 따로 저장돼서,') + ' 다른 사람을 초대해도 내 기록은 보이지 않아요. 돌봄 파트너 기능은 위에서 파트너를 추가한 뒤 이 화면의 "지금 사용하는 사람"에서 이름을 바꿔 가며 시험해 보세요.</p>' : '<p class="muted" style="margin:0 0 10px">공유 버튼으로 함께 쓸 사람을 초대해요. 기록까지 하려면 편집 권한이 필요해요. 초대받은 사람은 돌봄 탭에서 자기 이름을 고르면 돼요.</p><claude-share></claude-share>'}</section>`;
     }
@@ -1620,6 +1621,7 @@ function careForPartner(main, m) {
     let h = `<section class="card"><h2>${icon('chart')}오늘 돌봄 리포트</h2>`;
     for (const c of ks) { const rs = recordsOf(c.id).filter(r => r.t >= start && r.by && r.by.pid === m.pid); h += `<h3>${esc(c.name)}</h3><p style="margin:4px 0">${rs.length ? esc(statLine(statsOf(rs, c.id))) + ` · 기록 ${rs.length}건` : '오늘 남긴 기록이 없어요.'}</p>`; }
     h += p.lastEnd && dkey(p.lastEnd) === todayKey() ? `<div class="fbdone">${icon('heart')}${hm(p.lastEnd)}에 오늘 돌봄을 마쳤어요</div>` : '';
+    h += `<button class="btn primary block" style="margin-top:12px" data-act="ho-open">${icon('send')}인수인계 공유하기</button>`;
     h += `<button class="btn coral block" style="margin-top:12px" data-act="care-end">돌봄 마치기</button><p class="hint">마치면 다음 브리핑은 이 시각 이후 기록부터 보여 드려요.</p></section>`;
     body.innerHTML = h;
   }
@@ -2126,7 +2128,7 @@ function reqSheet(id) {
   sh._ctx = { pid: id };
 }
 function endSheet() {
-  openSheet(`<h2>${icon('heart')}오늘 돌봄 마치기</h2><p class="muted" style="margin:0 0 10px">수고 많으셨어요. ${esc(parentName())}에게 남길 말이 있으면 적어 주세요.</p><div class="field"><textarea class="in" id="e-text" maxlength="400" placeholder="예: 오후에 콧물이 조금 났어요. 저녁 약은 아직이에요."></textarea></div><div class="sheetfoot"><button class="btn" data-act="close">취소</button><button class="btn coral" data-act="end-save">돌봄 마치기</button></div>`);
+  openSheet(`<h2>${icon('heart')}오늘 돌봄 마치기</h2><p class="muted" style="margin:0 0 10px">수고 많으셨어요. ${esc(parentName())}에게 남길 말이 있으면 적어 주세요.</p><div class="field"><textarea class="in" id="e-text" maxlength="400" placeholder="예: 오후에 콧물이 조금 났어요. 저녁 약은 아직이에요."></textarea></div><p class="hint" style="margin:0 0 8px">마치면 오늘 기록을 정리해서 카카오톡으로 보낼 수 있어요.</p><div class="sheetfoot"><button class="btn" data-act="close">취소</button><button class="btn coral" data-act="end-save">돌봄 마치기</button></div>`);
 }
 function settingsSheet() {
   const par = me().role === 'parent'; const ch = child();
@@ -2325,9 +2327,12 @@ async function act(a, b) {
     case 'req-save': { const { pid } = sh._ctx; const text = txtVal(sh, 'r-text'); closeSheet(); try { await Store.merge('partners', pid, { req: { text, at: Date.now(), by: parentName() } }); toast(text ? '전달 요청을 남겼어요' : '전달 요청을 지웠어요'); } catch (e) { toast(saveErr(e)); } break; }
     case 'care-end': endSheet(); break;
     case 'care-start': { const m = me(); try { await Store.merge('partners', m.pid, { lastStart: Date.now() }); toast('돌봄을 시작했어요. 오늘도 잘 부탁드려요.'); } catch (e) { toast(saveErr(e)); } break; }
-    case 'end-save': { const m = me(); const text = txtVal(sh, 'e-text'); closeSheet(); try { await Store.merge('partners', m.pid, { lastEnd: Date.now(), lastNote: { text, at: Date.now() } }); toast('오늘 돌봄을 마쳤어요. 수고하셨어요.'); } catch (e) { toast(saveErr(e)); } break; }
+    case 'end-save': { const m = me(); const text = txtVal(sh, 'e-text'); closeSheet(); try { await Store.merge('partners', m.pid, { lastEnd: Date.now(), lastNote: { text, at: Date.now() } }); toast('오늘 돌봄을 마쳤어요. 수고하셨어요.'); handoverSheet({ memo: text }); } catch (e) { toast(saveErr(e)); } break; }
     case 'pn-save': { const v = txtVal(sh, 's-pn'); if (!v) return; try { await Store.merge('meta', 'family', { parentName: v }); toast('부모 호칭을 바꿨어요'); } catch (e) { toast(saveErr(e)); } break; }
     case 'export': exportData(b.dataset.v); break;
+    case 'ho-open': handoverSheet(); break;
+    case 'ho-send': hoSend(true); break;
+    case 'ho-copy': hoSend(false); break;
     case 'copy': { const ta = sh.querySelector('textarea'); try { await navigator.clipboard.writeText(ta.value); toast('복사했어요'); } catch (e) { ta.focus(); ta.select(); toast('선택한 내용을 복사해 주세요.'); } break; }
     case 'draft-sug': { const row = b.closest('.recrow'); const tm = row.querySelector('[data-f="time"]'); const t = Number(b.dataset.t); tm.value = hm(t); tm.disabled = false; tm.classList.remove('need'); row.querySelector('[data-f="day"]').value = dkey(t) === todayKey() ? '0' : '-1'; const tb = row.querySelector('[data-f="tu"]'); if (tb) tb.checked = false; const n = row.querySelector('.needtxt'); if (n) n.hidden = true; b.remove(); break; }
     case 'draft-del': { const i = Number(b.dataset.i); sh._ctx.drafts[i] = null; b.closest('.recrow').remove(); if (!$$('.recrow', sh).length) closeSheet(); break; }
@@ -2337,7 +2342,7 @@ async function act(a, b) {
 }
 document.addEventListener('click', e => {
   const chip = e.target.closest('[data-chips] .chip');
-  if (chip) { const g = chip.parentElement; const was = chip.getAttribute('aria-pressed') === 'true'; const must = ['ptype', 'pn', 'day', 'site', 'sub', 'pwhen'].includes(g.dataset.chips); g.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', 'false')); if (!was || must) chip.setAttribute('aria-pressed', 'true'); if (g.dataset.chips === 'ptype') syncPtype(); if (g.dataset.chips === 'sub' || g.dataset.chips === 'pwhen') panelChip(g.dataset.chips, chip.dataset.v); return; }
+  if (chip) { const g = chip.parentElement; const was = chip.getAttribute('aria-pressed') === 'true'; const must = ['ptype', 'pn', 'day', 'site', 'sub', 'pwhen', 'hoK', 'hoP'].includes(g.dataset.chips); g.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', 'false')); if (!was || must) chip.setAttribute('aria-pressed', 'true'); if (g.dataset.chips === 'ptype') syncPtype(); if (g.dataset.chips === 'hoK') hoNick(); if (g.dataset.chips === 'hoK' || g.dataset.chips === 'hoP') hoRefresh(); if (g.dataset.chips === 'sub' || g.dataset.chips === 'pwhen') panelChip(g.dataset.chips, chip.dataset.v); return; }
   const mc = e.target.closest('[data-chips-multi] .chip');
   if (mc) { mc.setAttribute('aria-pressed', mc.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); return; }
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
@@ -2462,6 +2467,110 @@ function draftHint(d, cid) {
   if (d.diaper) h += `<div class="row" style="margin-top:8px;gap:8px;align-items:center"><span class="small muted" style="flex:1">기저귀를 갈았다고 해서 소변으로 넣었어요. 대변이었다면 바꿔 주세요.</span><select data-f="kind" aria-label="기저귀 종류" style="flex:0 0 auto;width:auto"><option value="pee">소변</option><option value="poo">대변</option><option value="both">소변·대변</option></select></div>`;
   return h;
 }
+/* ===== 인수인계 보내기 ===== */
+const HO_P = [['care', '오늘 돌봄'], ['night', '밤사이'], ['today', '오늘 하루'], ['h24', '최근 24시간']];
+const HO_HEALTH = ['temp', 'med', 'supp', 'sick', 'hospital'];
+const hoT = t => { const d = new Date(t), h = d.getHours(); return `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${pad(d.getMinutes())}`; };
+const hoD = t => { const d = new Date(t); return `${d.getMonth() + 1}월 ${d.getDate()}일(${WK[d.getDay()]})`; };
+const hoN = k => k === 'observe' ? '관찰' : ITEMS[k].n;
+function hoRange(kind, m) {
+  const now = Date.now(), d0 = keyToDate(todayKey()).getTime();
+  if (kind === 'care' && m.role === 'partner') {
+    const p = m.p; let a = p.lastStart && dkey(p.lastStart) === todayKey() ? p.lastStart : null;
+    if (!a && p.from) { const [h, mi] = p.from.split(':').map(Number); a = d0 + (h * 60 + mi) * 60000; }
+    if (!a || a > now) a = d0;
+    const b = p.lastEnd && dkey(p.lastEnd) === todayKey() && p.lastEnd > a ? p.lastEnd : now; return [a, b];
+  }
+  if (kind === 'night') { const a = d0 - 3 * 3600000; return [a, Math.max(Math.min(now, d0 + 9 * 3600000), a + 60000)]; }
+  if (kind === 'h24') return [now - DAY, now];
+  return [d0, now];
+}
+function hoSleep(cid, a, b) { const { out, ongoing } = sleepSessions(cid); let m = 0; for (const [s, e] of ongoing ? out.concat([[ongoing, Math.min(Date.now(), b)]]) : out) { const x = Math.max(s, a), y = Math.min(e, b); if (y > x) m += (y - x) / 60000; } return m; }
+function hoText(cid, a, b, o) {
+  const c = Store.data.children[cid]; if (!c) return ''; const m = me(); const all = recordsOf(cid);
+  const health = o.health !== false; const keep = r => health || !HO_HEALTH.includes(r.k);
+  const rs = all.filter(r => r.t >= a && r.t <= b && keep(r)).slice().reverse();
+  const at = t => (t < a || dkey(t) !== dkey(b) ? dLabel(dkey(t)) + ' ' : '') + hoT(t);
+  const tw = r => r.v && r.v.tu ? '시간 모름' : at(r.t);
+  const cut = x => x.length > 80 ? x.slice(0, 80) + '…' : x;
+  const ds = r => { const x = desc(r); return x ? ' · ' + cut(x) : ''; };
+  const medTxt = r => { const v = r.v || {}; return `${ITEMS[r.k].n} · ${v.name ? cut(v.name) : '약 이름 미확인'} · ${v.dose ? v.dose : '양 미확인'}${r.note ? ' · ' + cut(r.note) : ''}`; };
+  const line = r => ['med', 'supp'].includes(r.k) ? `- ${tw(r)} ${medTxt(r)}` : `- ${tw(r)} ${hoN(r.k)}${ds(r)}`;
+  const sender = m.role === 'partner' ? `${m.name}${m.p.role ? ' (' + m.p.role + ')' : ''}` : m.name;
+  const nick = (o.nick || '').trim() || c.name;
+  const L = [`[토리야 인수인계] ${nick} · ${ageOf(c.birth).label}`, `${hoD(a)} ${hoT(a)} ~ ${dkey(a) === dkey(b) ? '' : hoD(b) + ' '}${hoT(b)}`, `보낸 사람: ${sender}`];
+  // 1. 전할 말
+  if (o.memo) L.push('', '[전할 말]', o.memo);
+  // 2. 건강·특이사항
+  const sp = rs.filter(r => [...HO_HEALTH, 'observe', 'memo', 'emotion'].includes(r.k) || (r.k === 'poo' && r.v && r.v.state && r.v.state !== '보통'));
+  if (sp.length) { L.push('', health ? '[건강·특이사항]' : '[특이사항]'); for (const r of sp.slice(-10)) L.push(line(r)); }
+  // 3. 마지막 기록 (실제 상태가 아니라 기록 기준)
+  const upto = all.filter(r => r.t <= b && !(r.v && r.v.tu) && keep(r)); const last = ks => upto.find(r => ks.includes(r.k));
+  const st = [];
+  const lsw = last(['sleep', 'wake']); if (lsw) st.push(`· 잠: ${at(lsw.t)} ${lsw.k === 'sleep' ? '잠들었어요 (깬 기록은 아직 없어요)' : '깼어요'}`);
+  const lf = last(['formula', 'breast']); if (lf) st.push(`· 수유: ${at(lf.t)} ${ITEMS[lf.k].n}${ds({ k: lf.k, v: lf.v })}`);
+  const ld = last(['pee', 'poo']); if (ld) st.push(`· 기저귀: ${at(ld.t)} ${ITEMS[ld.k].n}`);
+  if (health) { const lm = last(['med', 'supp']); if (lm) st.push(`· 약: ${at(lm.t)} ${medTxt({ k: lm.k, v: lm.v })}`); }
+  if (st.length) L.push('', '[마지막 기록]', ...st);
+  // 4. 이 시간 동안
+  L.push('', '[이 시간 동안]');
+  if (rs.length) {
+    const s = statsOf(rs, cid); s.sleepMin = hoSleep(cid, a, b); const p = [];
+    if (s.feed) p.push(`수유 ${s.feed}회${s.formulaMl ? '(분유 ' + s.formulaMl + 'ml)' : ''}`);
+    if (s.sleepMin >= 1) p.push('잠 ' + durTxt(s.sleepMin));
+    if (s.food) p.push('식사·간식 ' + s.food + '회');
+    if (s.pee || s.poo) p.push(`${s.pee ? '소변 ' + s.pee + '회' : '소변 기록 없음'}, ${s.poo ? '대변 ' + s.poo + '회' : '대변 기록 없음'}`);
+    if (health && s.maxTemp != null) p.push('가장 높은 체온 ' + s.maxTemp.toFixed(1) + '℃');
+    if (health && s.med) p.push('약·영양제 ' + s.med + '회');
+    L.push(p.length ? p.join(', ') : `기록 ${rs.length}건`);
+    if (rs.some(r => r.v && r.v.tu)) L.push('(시간 모름 기록도 함께 셌어요)');
+  } else L.push('남긴 기록이 없어요.');
+  // 5. 시간별 기록
+  if (o.list && rs.length) {
+    const cap = 40, ls = rs.slice(-cap); L.push('', '[시간별 기록]');
+    if (rs.length > cap) L.push(`(앞의 ${rs.length - cap}건은 앱에서 볼 수 있어요)`);
+    for (const r of ls) L.push(line(r) + (r.by && r.by.name && r.by.name !== m.name ? ' (' + r.by.name + ')' : ''));
+  }
+  L.push('', '오늘도 함께한 소중한 돌봄, 토리야가 정리했어요. 🌱');
+  return L.join('\n');
+}
+function handoverSheet(o = {}) {
+  const m = me(); const ks = visibleKids(); if (!ks.length) { toast('아이를 먼저 등록해 주세요.'); return; }
+  const cid = ks.some(c => c.id === S.cid) ? S.cid : ks[0].id;
+  const per = m.role === 'partner' ? 'care' : new Date().getHours() < 12 ? 'night' : 'today';
+  const P = HO_P.filter(([v]) => v !== 'care' || m.role === 'partner');
+  const sh = openSheet(`<h2>${icon('send')}인수인계 보내기</h2><p class="muted small" style="margin:0 0 10px">기록을 정리해서 카카오톡 같은 메신저로 공유해요. 보내기 전에 내용을 고칠 수 있어요.</p>
+${ks.length > 1 ? `<div class="field"><span class="lab">아이</span><div class="chips" data-chips="hoK">${ks.map(c => `<button type="button" class="chip" data-v="${esc(c.id)}" aria-pressed="${c.id === cid}">${esc(c.name)}</button>`).join('')}</div></div>` : ''}
+<div class="field"><span class="lab">기간</span><div class="chips" data-chips="hoP">${P.map(([v, l]) => `<button type="button" class="chip" data-v="${v}" aria-pressed="${v === per}">${l}</button>`).join('')}</div><p class="hint" data-ho-range style="margin:6px 0 0"></p></div>
+<div class="field"><label for="ho-memo">전할 말 (선택)</label><textarea class="in" id="ho-memo" rows="2" maxlength="400" placeholder="예: 저녁 약은 아직이에요. 오후에 콧물이 조금 났어요.">${esc(o.memo || '')}</textarea></div>
+<div class="field"><label for="ho-nick">보낼 때 쓸 이름</label><input type="text" id="ho-nick" maxlength="10" placeholder="예: 아기, 첫째"><p class="hint" style="margin:4px 0 0">이름 대신 별명으로 보낼 수 있어요.</p></div>
+<label class="tuchk"><input type="checkbox" id="ho-health" checked> 건강 기록 넣기 (체온·약·아픈 곳·병원)</label>
+<label class="tuchk"><input type="checkbox" id="ho-list"> 시간별 기록도 넣기</label>
+<div class="field" style="margin-top:10px"><label for="ho-text">보낼 내용</label><p class="hint" style="margin:0 0 6px">직접 고칠 수 있어요. 위에서 고르는 것을 바꾸면 내용이 새로 정리돼요.</p><textarea class="in" id="ho-text" style="min-height:240px;font-size:14px;line-height:1.5"></textarea></div>
+<p class="disc" style="margin:0 0 8px">아이의 이름과 건강정보가 포함될 수 있어요. 보내기 전에 내용과 받는 분을 확인해 주세요. 필요한 정보만 골라서 공유할 수 있어요.</p>
+<div class="sheetfoot"><button class="btn" data-act="ho-copy">${icon('copy')}복사하기</button><button class="btn primary" data-act="ho-send">${icon('send')}인수인계 공유하기</button></div>`);
+  sh._ctx = { ho: { cid } }; hoNick(); hoRefresh();
+}
+function hoNick() { const sh = sheetEl; if (!sh || !sh._ctx || !sh._ctx.ho) return; const cid = chipVal(sh, 'hoK') || sh._ctx.ho.cid; const c = Store.data.children[cid]; const n = sh.querySelector('#ho-nick'); if (n && c) n.value = c.name; }
+function hoRefresh() {
+  const sh = sheetEl; if (!sh || !sh._ctx || !sh._ctx.ho) return;
+  const cid = chipVal(sh, 'hoK') || sh._ctx.ho.cid; const kind = chipVal(sh, 'hoP') || 'today';
+  const [a, b] = hoRange(kind, me());
+  const r = sh.querySelector('[data-ho-range]'); if (r) r.textContent = `${hoD(a)} ${hoT(a)} ~ ${dkey(a) === dkey(b) ? '' : hoD(b) + ' '}${hoT(b)}`;
+  sh.querySelector('#ho-text').value = hoText(cid, a, b, { memo: txtVal(sh, 'ho-memo'), nick: txtVal(sh, 'ho-nick'), health: sh.querySelector('#ho-health').checked, list: sh.querySelector('#ho-list').checked });
+}
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) { }
+  try { const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length); const ok = document.execCommand('copy'); ta.remove(); return ok; } catch (e) { return false; }
+}
+async function hoSend(viaShare) {
+  const sh = sheetEl; if (!sh) return; const ta = sh.querySelector('#ho-text'); const t = ta ? ta.value.trim() : ''; if (!t) return;
+  if (viaShare && navigator.share) { try { await navigator.share({ text: t }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  if (await copyText(t)) toast(viaShare ? '복사했어요. 카카오톡 대화방에 붙여 넣어 주세요.' : '복사했어요');
+  else { ta.focus(); ta.select(); toast('내용을 길게 눌러 복사해 주세요.'); }
+}
+document.addEventListener('input', e => { if (e.target && (e.target.id === 'ho-memo' || e.target.id === 'ho-nick')) hoRefresh(); });
+document.addEventListener('change', e => { if (e.target && (e.target.id === 'ho-list' || e.target.id === 'ho-health')) hoRefresh(); });
 
 }
 </script>
