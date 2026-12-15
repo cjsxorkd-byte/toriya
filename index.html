@@ -306,6 +306,9 @@ label.btn{cursor:pointer}
 .sheetx{position:absolute;right:8px;top:4px}
 .rtag{display:block;margin-top:8px;font-size:12px;color:var(--ink3);white-space:normal}
 .msg.ai .rtag{border-top:1px solid var(--line);padding-top:6px}
+.tuchk{display:flex;align-items:center;gap:8px;margin:8px 0 0;font-size:14px;color:var(--ink2);cursor:pointer}
+.tuchk input{width:20px;height:20px;margin:0;flex:none}
+.tl .t.tu{font-size:12px;line-height:1.25}
 
 </style>
 </head>
@@ -408,6 +411,7 @@ function defaultItems(birth, feeding) {
 }
 function desc(r) {
   const v = r.v || {}, it = ITEMS[r.k] || {}; const p = [];
+  if (v.n > 1) p.push(v.n + '회');
   switch (it.f) {
     case 'breast': if (v.side) p.push(v.side); if (v.min) p.push(v.min + '분'); break;
     case 'amount': if (v.ml != null && v.ml !== '') p.push(v.ml + 'ml'); break;
@@ -428,7 +432,7 @@ function desc(r) {
 const COLS = ['children', 'partners', 'days', 'tori', 'meta'];
 const TRIAL = true;
 const PWA = true; // 휴대폰 설치용(PWA)으로 묶을 때 build.cjs가 true로 바꿔요.
-const APP_VER = '2026.12.15-8'; // 고칠 때마다 올리기 (pwa/sw.js의 VERSION도 같이)
+const APP_VER = '2026.12.15-9'; // 고칠 때마다 올리기 (pwa/sw.js의 VERSION도 같이)
 const NOLOGIN = true; // 로그인 없는 시험판으로 묶을 때 build.cjs가 true로 바꿔요. 기록은 이 기기(브라우저)에만 저장해요. // 시험판으로 묶을 때 build.cjs가 true로 바꿔요. 시험판은 기록을 계정마다 따로 저장해요.
 const Store = {
   mode: 'loading', db: null, slow: false, ver: 0, uid: null, noId: false, canWrite: null,
@@ -593,8 +597,8 @@ function dayStats(cid, k) {
     if (r.k === 'formula') { s.feed++; s.formula++; s.formulaMl += Number(v.ml) || 0; }
     if (r.k === 'pump') s.pumpMl += Number(v.ml) || 0;
     if (r.k === 'babyfood' || r.k === 'meal' || r.k === 'snack') s.food++;
-    if (r.k === 'pee') s.pee++;
-    if (r.k === 'poo') s.poo++;
+    if (r.k === 'pee') s.pee += v.n > 1 ? v.n : 1;
+    if (r.k === 'poo') s.poo += v.n > 1 ? v.n : 1;
     if (r.k === 'temp' && v.c != null) s.maxTemp = Math.max(s.maxTemp ?? 0, Number(v.c));
     if (r.k === 'med' || r.k === 'supp') s.med++;
   }
@@ -783,7 +787,7 @@ function statLine(s) {
   if (s.med) p.push('약·영양제 ' + s.med + '회');
   return p.join(', ') || `기록 ${s.n}건`;
 }
-const recLine = r => `${hm(r.t)} ${ITEMS[r.k] ? ITEMS[r.k].n : r.k}${desc(r) ? '(' + desc(r) + ')' : ''}${r.by && r.by.role === 'partner' ? ' [기록: ' + r.by.name + ']' : ''}`;
+const recLine = r => `${tOf(r)} ${ITEMS[r.k] ? ITEMS[r.k].n : r.k}${desc(r) ? '(' + desc(r) + ')' : ''}${r.by && r.by.role === 'partner' ? ' [기록: ' + r.by.name + ']' : ''}`;
 function childContext(cid) {
   const ch = Store.data.children[cid] || {}; const a = ageOf(ch.birth); const pf = ch.profile || {}; const L = [];
   L.push(`[아이] ${ch.name}, ${a.label}${ch.sex ? ', ' + ch.sex : ''}${a.months < 12 && ch.feeding ? ', 수유 방식 ' + FEEDING[ch.feeding] : ''}`);
@@ -851,51 +855,176 @@ function fromParsed(o) {
 
 /* ===== AI 없이도 되는 간단 해석 ===== */
 const KW = [
-  ['pump', /유축/], ['formula', /분유/], ['breast', /모유|젖\s*(먹|물)|직수/], ['babyfood', /이유식/], ['snack', /간식|과자|과일/],
-  ['meal', /밥|식사|점심|저녁\s*먹|아침\s*먹/], ['water', /물\s*\d|우유|물(을)?\s*마/],
-  ['wake', /깼|깨어났|일어났|기상/], ['sleep', /잠들|재웠|잠(이)?\s*들|낮잠|잤|자기\s*시작/],
-  ['poo', /대변|응가|똥/], ['pee', /소변|쉬\s*했|쉬를|기저귀/],
+  ['pump', /유축/], ['formula', /분유/], ['breast', /모유|젖\s*(먹|물)|직수|(한|양)쪽\s*\d+\s*분|\d+\s*분\s*씩\s*먹|(왼|오른)쪽\s*\d+\s*분/], ['babyfood', /이유식/], ['snack', /간식|과자|과일/],
+  ['meal', /밥|식사|저녁\s*먹|아침\s*먹/], ['meal', /점심/, 1], ['water', /물\s*\d|우유|물(을)?\s*마/],
+  ['wake', /깼|깨어났|깨서|일어났|일어나서|기상/], ['sleep', /잠들|재웠|잠(이)?\s*들|낮잠|잤|자서|자기\s*시작|(시간|분)\s*(동안\s*)?자/],
+  ['poo', /대변|응가|똥|변을\s*(봤|봄)/], ['pee', /소변|오줌|쉬야|쉬\s*(했|\d)|쉬를/], ['pee', /기저귀/, 1],
   ['temp', /체온|열(이|은)?\s*(나|\d)|\d\s*(도|℃)/], ['supp', /영양제|비타민|유산균/], ['med', /해열제|약(을)?\s*(먹|줬|복용|발랐)/], ['hospital', /병원|소아과|진료|예방접종/],
   ['bath', /목욕/], ['dropoff', /등원/], ['pickup', /하원/], ['tummytime', /터미/], ['book', /책/], ['play', /놀이|놀았|놀아/],
-  ['emotion', /떼(를)?\s*(썼|쓰)|짜증|화를/], ['mood', /기분|칭얼|보챘|많이\s*울/], ['breast', /수유/]
+  ['emotion', /떼(를)?\s*(썼|쓰)|짜증|화를/], ['mood', /기분|칭얼|보챘|많이\s*울/], ['observe', /게워|토했|토를|구토/], ['breast', /수유/, 1]
 ];
-function parseTime(s, now = Date.now()) {
+// 시간을 몰라도 '시간 모름'으로 남길 수 있는 항목(수유·잠·체온·약처럼 시각이 중요한 건 빼요)
+const TU_OK = ['pee', 'poo', 'bath', 'play', 'book', 'mood', 'emotion', 'meal', 'snack', 'babyfood', 'dropoff', 'pickup', 'academy', 'study', 'observe', 'memo', 'discipline', 'sick', 'hospital', 'supp', 'growth'];
+const tOf = r => r.v && r.v.tu ? '시간 모름' : hm(r.t);
+const KNUM = { 한: 1, 두: 2, 세: 3, 네: 4, 다섯: 5, 여섯: 6, 일곱: 7, 여덟: 8, 아홉: 9, 열: 10, 열한: 11, 열두: 12 };
+// "세 시", "두 번", "한 시간"처럼 말로 한 숫자를 숫자로 바꿔요
+const SINO = { 일: 1, 이: 2, 삼: 3, 사: 4, 오: 5, 육: 6, 칠: 7, 팔: 8, 구: 9 };
+const sino = w => { let tot = 0, cur = 0; for (const ch of w) { if (SINO[ch]) cur = SINO[ch]; else if (ch === '십') { tot += (cur || 1) * 10; cur = 0; } else if (ch === '백') { tot += (cur || 1) * 100; cur = 0; } } return tot + cur; };
+const SINO_W = '([일이삼사오육칠팔구]?백[일이삼사오육칠팔구십]*|[이삼사오육칠팔구]?십[일이삼사오육칠팔구]?)';
+const normNum = s => s.replace(/(^|[^가-힣])(열한|열두|다섯|여섯|일곱|여덟|아홉|한|두|세|네|열)\s*(시간|시(?![작키])|번|회)/g, (m, a, b, c) => a + KNUM[b] + c)
+  .replace(new RegExp('(분유|우유|물|유축)\\s*' + SINO_W + '(?=\\s|미리|밀리|ml|씨씨|cc|$)', 'g'), (m, a, b) => a + ' ' + sino(b))
+  .replace(new RegExp('(^|\\s)' + SINO_W + '\\s*(?=미리|밀리|씨씨)', 'g'), (m, a, b) => a + sino(b));
+const CLK_SRC = '(오전|오후|아침|점심|낮|저녁|밤|새벽)?\\s*(\\d{1,2})\\s*시(?!간)\\s*(반|(\\d{1,2})\\s*분)?|(\\d{1,2}):(\\d{2})';
+function clocks(s) {
+  const re = new RegExp(CLK_SRC, 'g'); const out = []; let m;
+  while ((m = re.exec(s))) {
+    let h, mi, ap = null;
+    if (m[5] != null) { h = +m[5]; mi = +m[6]; } else { ap = m[1] || null; h = +m[2]; mi = m[3] === '반' ? 30 : m[4] ? +m[4] : 0; }
+    if (h > 24 || mi > 59) continue;
+    let hs;
+    if (ap === '오후' || ap === '저녁') hs = [h < 12 ? h + 12 : h];
+    else if (ap === '밤') hs = [h <= 5 ? h : h === 12 ? 0 : h < 12 ? h + 12 : h];
+    else if (ap === '낮' || ap === '점심') hs = [h <= 6 ? h + 12 : h];
+    else if (ap) hs = [h === 12 ? 0 : h];
+    else hs = h < 12 ? [h, h + 12] : [h % 24];
+    out.push({ hs, mi, i: m.index, n: m[0].length });
+  }
+  return out;
+}
+// after: 앞에서 말한 시각. 오전·오후가 헷갈리면 그 뒤의 가장 가까운 시각을 골라요
+function parseTime(s, now = Date.now(), after = null) {
   let m;
   if (/방금|지금/.test(s)) return now;
   if ((m = s.match(/(\d+)\s*분\s*전/))) return now - Number(m[1]) * 60000;
   if ((m = s.match(/(\d+)\s*시간\s*(반\s*)?전/))) return now - (Number(m[1]) + (m[2] ? 0.5 : 0)) * 3600000;
-  let h = null, mi = 0, ap = null;
-  if ((m = s.match(/(\d{1,2}):(\d{2})/))) { h = Number(m[1]); mi = Number(m[2]); }
-  else if ((m = s.match(/(오전|오후|아침|낮|저녁|밤|새벽)?\s*(\d{1,2})\s*시\s*(반|(\d{1,2})\s*분)?/))) { ap = m[1] || null; h = Number(m[2]); mi = m[3] === '반' ? 30 : (m[4] ? Number(m[4]) : 0); }
-  if (h == null || h > 24 || mi > 59) return null;
-  let hs;
-  if (ap === '오후' || ap === '저녁') hs = [h < 12 ? h + 12 : h];
-  else if (ap === '밤') hs = [h <= 5 ? h : h === 12 ? 0 : h < 12 ? h + 12 : h];
-  else if (ap === '낮') hs = [h <= 6 ? h + 12 : h];
-  else if (ap) hs = [h === 12 ? 0 : h];
-  else hs = h < 12 ? [h, h + 12] : [h % 24];
-  const offs = /어제/.test(s) ? [-1] : [0, -1]; let best = null;
-  for (const o of offs) for (const hh of hs) { const d = new Date(now + o * DAY); d.setHours(hh, mi, 0, 0); const t = d.getTime(); if (t <= now + 5 * 60000 && (best == null || t > best)) best = t; }
-  return best;
+  const c = clocks(s)[0]; if (!c) return null;
+  if (/낮잠/.test(s) && c.hs.length === 2) { const h = c.hs[0]; if (h >= 1 && h <= 5) c.hs = [h + 12]; else if (h >= 7) c.hs = [h]; }
+  const offs = /어제|어젯/.test(s) ? [-1] : /그저께|그제/.test(s) ? [-2] : /오늘/.test(s) ? [0] : [0, -1];
+  const cands = [];
+  for (const o of offs) for (const hh of c.hs) { const d = new Date(now + o * DAY); d.setHours(hh, c.mi, 0, 0); const t = d.getTime(); if (t <= now + 5 * 60000) cands.push(t); }
+  if (!cands.length) return null;
+  if (after != null && !/어제|어젯|오늘|그저께|그제/.test(s)) { const nx = cands.filter(t => t >= after - 5 * 60000); if (nx.length) return Math.min(...nx); }
+  return Math.max(...cands);
 }
-function localParse(text, child) {
+function clockAfter(c, a) {
+  let best = null;
+  for (const o of [0, 1]) for (const hh of c.hs) { const d = new Date(a + o * DAY); d.setHours(hh, c.mi, 0, 0); const t = d.getTime(); if (t > a && (best == null || t < best)) best = t; }
+  return best != null && best - a <= 18 * 3600000 ? best : null;
+}
+// "1시부터 2시 반까지"
+function rangeOf(p, now, after) {
+  const cs = clocks(p); if (cs.length < 2) return null;
+  const [a, b] = cs; const mid = p.slice(a.i + a.n, b.i);
+  if (!/부터|에서|~|〜|-|–/.test(mid) && !/^\s*까지/.test(p.slice(b.i + b.n))) return null;
+  const ta = parseTime(p.slice(0, a.i + a.n) + (/낮잠/.test(p) ? ' 낮잠' : ''), now, after); if (ta == null) return null;
+  const tb = clockAfter(b, ta); return tb == null ? null : [ta, tb];
+}
+const noClock = p => p.replace(new RegExp(CLK_SRC, 'g'), ' ').replace(/\d+\s*(시간|분)\s*(반\s*)?(전|뒤|후|있다가)/g, ' ').replace(/\d{1,2}\s*(번|회)/g, ' ');
+function durOf(s) { // 잔 시간 등 '얼마 동안'(분)
+  let m = s.match(/(\d{1,2})\s*시간\s*(반|(\d{1,2})\s*분)?/); if (m) return Number(m[1]) * 60 + (m[2] === '반' ? 30 : m[3] ? Number(m[3]) : 0);
+  m = s.match(/(\d{1,3})\s*분/); return m ? Number(m[1]) : null;
+}
+const sumMin = s => { let n = 0, m; const re = /(\d{1,3})\s*분/g; while ((m = re.exec(s))) n += Number(m[1]); return n || null; };
+function foodAmt(p) {
+  if (/더\s*먹|더\s*달라|두\s*그릇|한\s*그릇\s*더|추가로/.test(p)) return '더 먹음';
+  if (/다\s*먹|싹\s*(다\s*)?비웠|남김\s*없이|깨끗이\s*먹|한\s*(그릇|공기)\s*(다\s*)?먹/.test(p)) return '다 먹음';
+  if (/절반|반\s*(공기|그릇|정도|쯤|만)|반만/.test(p)) return '절반';
+  if (/조금|약간|몇\s*(숟가락|입)|한두\s*입|잘\s*안\s*먹|별로\s*안\s*먹|거의\s*안\s*먹|조금밖에|반도\s*안/.test(p)) return '조금';
+  return null;
+}
+const NEG = /(안|못)\s*(했|해|쌌|싸|먹|마셨|마시|잤|자|봤|보|누|일어|깼|깨|갔|가|씻)|(대변|응가|똥|소변|오줌|쉬)(은|는|이|가|도)?\s*(아직\s*)?(없|안\s*나)/;
+const LESS = /잘\s*안\s*먹|별로\s*안\s*먹|거의\s*안\s*먹|조금밖에|반도\s*안/;
+const TIMEWORD = /아침|점심|저녁|오전|오후|밤|새벽|낮에|아까|이따|어제|그저께|그제|전에|후에|뒤에|나중|자기\s*전/;
+const FEEDK = ['formula', 'breast', 'pump', 'babyfood', 'snack', 'meal', 'water'];
+// 한 마디에 기록이 여럿이면 나눠요. 둘째 기록 앞의 시각은 둘째 기록에 붙여요
+function splitKeys(p) {
+  let hs = [];
+  for (const [k, re, weak] of KW) { const m = re.exec(p); if (m) hs.push({ k, i: m.index, e: m.index + m[0].length, weak: !!weak }); }
+  hs.sort((a, b) => a.i - b.i || (b.e - b.i) - (a.e - a.i));
+  hs = hs.filter((h, j) => !hs.slice(0, j).some(o => h.i < o.e && o.i < h.e));
+  const strong = new Set(hs.filter(h => !h.weak).map(h => h.k));
+  hs = hs.filter(h => !h.weak || !((h.k === 'pee' && strong.has('poo')) || (h.k === 'meal' && FEEDK.some(f => strong.has(f))) || (h.k === 'breast' && ['formula', 'pump', 'breast'].some(f => strong.has(f)))));
+  hs = hs.filter((h, j) => !j || hs[j - 1].k !== h.k);
+  if (!hs.length) return [];
+  const cuts = [0]; const cs = clocks(p);
+  for (let j = 1; j < hs.length; j++) {
+    const s0 = hs[j - 1].e, q = hs[j].i;
+    const inb = cs.filter(c => c.i >= s0 && c.i + c.n <= q); let cut = inb.length ? inb[inb.length - 1].i : q;
+    const rm = p.slice(s0, q).match(/\d+\s*(분|시간)\s*(반\s*)?(뒤|후|있다가)/); if (rm && s0 + rm.index < cut) cut = s0 + rm.index;
+    const pre = p.slice(s0, cut).match(/(어제|오늘|그저께)\s*$/); if (pre) cut -= pre[0].length;
+    cuts.push(Math.max(cut, cuts[cuts.length - 1]));
+  }
+  return hs.map((h, j) => ({ k: h.k, weak: h.weak, p: p.slice(cuts[j], j + 1 < hs.length ? cuts[j + 1] : p.length).trim() }));
+}
+// 시각이 중요한 기록: 앞 시각을 저절로 넣지 않고, 버튼을 한 번 눌러 확인하게 해요
+const CRIT = ['formula', 'breast', 'pump', 'sleep', 'wake', 'temp', 'med'];
+function localParse(text, child, kids = [], selfId = null) {
   const QRE = /\?|어떻게|궁금|알려|방법|할까|될까|좋을까|괜찮을까|해야\s*(해|하나|할)/;
-  const sents = text.split(/(?<=[?!])\s*|\n|(?<!\d)\.(?!\d)/).map(x => x && x.trim()).filter(Boolean);
+  const src = normNum(text);
+  const sents = src.split(/(?<=[?!])\s*|\n|(?<!\d)\.(?!\d)/).map(x => x && x.trim()).filter(Boolean);
   const qs = sents.filter(x => QRE.test(x));
-  const parts = sents.filter(x => !qs.includes(x)).join(', ').split(/,|그리고|(?<=[가-힣])고\s|다가\s/).map(x => x.trim()).filter(Boolean);
-  const recs = []; const items = (child && child.items) || [];
-  for (const p of parts) {
-    let k = null; for (const [kk, re] of KW) if (re.test(p)) { k = kk; break; }
-    if (!k) continue;
-    if (k === 'breast' && /수유/.test(p) && !/모유/.test(p) && !items.includes('breast') && items.includes('formula')) k = 'formula';
-    const t = parseTime(p); const v = {}; const it = ITEMS[k];
-    const rest = p.replace(/(\d+)\s*(시간|시|분)/g, ' ').replace(/\d{1,2}:\d{2}/g, ' ');
-    if (it.f === 'amount') { const m = rest.match(/(\d{2,4})\s*(ml|mL|미리|밀리|cc|씨씨)?/); if (m) v.ml = Number(m[1]); }
-    if (k === 'temp') { const m = p.match(/(3[4-9]|4[0-2])(\.\d)?/); if (m) v.c = parseFloat(m[0]); const s = SITES.find(x => p.includes(x)); if (s) v.site = s; }
-    if (k === 'breast') { const s = SIDES.find(x => p.includes(x)); if (s) v.side = s; const m = rest.match(/(\d{1,2})\s*분/); if (m) v.min = Number(m[1]); }
-    if (k === 'poo') { if (/피/.test(p)) v.state = '피가 보임'; else if (/설사|묽/.test(p)) v.state = '묽음'; else if (/단단|딱딱/.test(p)) v.state = '단단함'; }
-    if (it.f === 'food') { const m = AMT.find(x => p.includes(x.split(' ')[0])); if (m) v.amt = m; }
-    recs.push({ k, t, v, note: it.f === 'text' || it.f === 'food' || k === 'med' ? p : '' });
+  const parts = sents.filter(x => !qs.includes(x)).join(', ').split(/,|그리고|그래서|그러고\s*나서|그\s*다음(?:에)?|(?<=[가-힣])고\s|다가\s/).map(x => x && x.trim()).filter(Boolean);
+  const recs = []; const items = (child && child.items) || []; const now = Date.now();
+  let lastT = null, curCid = null, prevK = null;
+  const named = (kids || []).filter(c => c && c.name && c.name.length >= 2);
+  const push = d => {
+    if (curCid && curCid !== selfId) d.cid = curCid;
+    if (d.t != null && recs.some(r => r.k === d.k && r.t === d.t && (r.cid || null) === (d.cid || null))) return;
+    recs.push(d);
+  };
+  for (const part of parts) {
+    const kid = named.find(c => part.includes(c.name));
+    if (kid) { if (kid.id !== curCid) lastT = null; curCid = kid.id; }
+    let segs = splitKeys(part);
+    // "강우는 한 공기 먹었어"처럼 항목을 빼고 아이 이름만 바꿔 말하면 앞 항목을 이어 써요
+    if (!segs.length && kid && prevK && /공기|그릇|숟가락|ml|미리|\d{2,3}/.test(part)) segs = [{ k: prevK, p: part }];
+    // "100 먹고"처럼 '분유'를 빼고 말해도 분유만 먹는 아이면 분유로 알아들어요
+    if (!segs.length && /\d{2,3}\s*(ml|mL|미리|밀리|cc)?\s*(먹|마셨)/.test(part) && items.includes('formula')) segs = [{ k: 'formula', p: part }];
+    if (!segs.length) { if (clocks(part).length || /방금|지금|\d+\s*(분|시간)\s*(반\s*)?전/.test(part)) { const t = parseTime(part, now, lastT); if (t != null) lastT = t; } continue; }
+    for (const sg of segs) {
+      const p = sg.p; let k = sg.k; prevK = sg.k;
+      // 하지 않은 일("응가 안 했어")은 지우지 않고 부모 관찰로 남겨요
+      if (NEG.test(p) && !(['meal', 'snack', 'babyfood'].includes(k) && LESS.test(p))) { const t0 = parseTime(p, now, lastT); push({ k: 'observe', t: t0, v: {}, note: p, tu: t0 == null }); continue; }
+      if (k === 'breast' && /수유/.test(p) && !/모유/.test(p) && !items.includes('breast') && items.includes('formula')) k = 'formula';
+      const it = ITEMS[k]; const v = {}; const nc = noClock(p); const rest = nc.replace(/\d+\s*(시간|분)(\s*반)?/g, ' ');
+      const cm = p.match(/(\d{1,2})\s*(번|회)(?!\s*째)/); const cn = cm ? Math.min(10, Number(cm[1])) : 1;
+      const rng = rangeOf(p, now, lastT);
+      let t = rng ? rng[0] : parseTime(p, now, lastT), inh = false, sug = null, guess = null;
+      const rel = p.match(/(\d+)\s*(분|시간)\s*(반\s*)?(뒤|후|있다가)/);
+      if (t == null && rel && lastT != null) t = lastT + (rel[2] === '시간' ? Number(rel[1]) * 60 + (rel[3] ? 30 : 0) : Number(rel[1])) * 60000;
+      if (t == null && lastT != null && cn < 2 && !TIMEWORD.test(p)) { if (CRIT.includes(k)) sug = lastT; else { t = lastT; inh = true; } }
+      if (t == null && ['meal', 'snack', 'babyfood'].includes(k)) { const gm = p.match(/아침|점심|저녁/); if (gm) { const d0 = new Date(now + (/어제|어젯/.test(p) ? -DAY : 0)); d0.setHours({ 아침: 8, 점심: 12, 저녁: 18 }[gm[0]], 0, 0, 0); if (d0.getTime() <= now) { sug = d0.getTime(); guess = gm[0]; } } }
+      const dq = t != null && dkey(t) !== dkey(now) && !/어제|어젯|그저께|그제/.test(p);
+      let note = it.f === 'text' || it.f === 'food' || k === 'med' ? p : '';
+      if (it.f === 'amount') {
+        const lf = rest.match(/(\d{2,4})\s*(ml|mL|미리|밀리|cc|씨씨)?\s*(타서|타고|탔는데|중에|중)\D*?(\d{1,4})\s*(ml|mL|미리|밀리|cc|씨씨)?\s*남/);
+        if (lf && Number(lf[1]) > Number(lf[4])) { v.ml = Number(lf[1]) - Number(lf[4]); note = `${lf[1]}ml 타서 ${lf[4]}ml 남겼어요`; }
+        else { const m = rest.match(/(\d{2,4})\s*(ml|mL|미리|밀리|cc|씨씨)?/); if (m) v.ml = Number(m[1]); }
+      }
+      if (k === 'temp') { const m = rest.match(/(3[4-9]|4[0-2])(\.\d)?/); if (m) v.c = parseFloat(m[0]); const s = SITES.find(x => p.includes(x)); if (s) v.site = s; }
+      if (k === 'breast') {
+        const each = nc.match(/(\d{1,3})\s*분\s*씩/) || nc.match(/각각\s*(\d{1,3})\s*분/);
+        if (each) { v.side = '양쪽'; v.min = 2 * Number(each[1]); }
+        else { v.side = /양쪽/.test(p) || (/왼/.test(p) && /오른/.test(p)) ? '양쪽' : SIDES.find(x => p.includes(x)); if (!v.side) delete v.side; const mn = rng ? Math.round((rng[1] - rng[0]) / 60000) : sumMin(nc); if (mn) v.min = mn; }
+      }
+      if (k === 'tummytime') { const mn = rng ? Math.round((rng[1] - rng[0]) / 60000) : durOf(nc); if (mn) v.min = mn; }
+      if (k === 'poo') { if (/피/.test(p)) v.state = '피가 보임'; else if (/하얀|흰|회색|까만|검은|검정/.test(p)) v.state = '색이 이상함'; else if (/설사|묽/.test(p)) v.state = '묽음'; else if (/단단|딱딱/.test(p)) v.state = '단단함'; }
+      if (it.f === 'food') { const a = foodAmt(p); if (a) v.amt = a; }
+      if (k === 'mood') { if (/많이\s*울|대성통곡/.test(p)) v.m = '많이 울음'; else if (/칭얼|보챘|짜증/.test(p)) v.m = '칭얼거림'; else if (/좋|웃|신나|행복/.test(p)) v.m = '좋음'; }
+      const diaper = k === 'pee' && sg.weak;
+      // 횟수: '소변 3회'처럼 한 건으로 묶어요. 시각이 중요한 기록은 한 건씩 시간을 골라요
+      if (cn >= 2 && TU_OK.includes(k)) { push({ k, t, v: { ...v, n: cn }, note, tu: t == null, dq, diaper }); continue; }
+      if (cn >= 2) { for (let i = 1; i <= cn; i++) push({ k, t: null, v: { ...v }, note, cn, ci: i }); continue; }
+      if (cm && t == null && TU_OK.includes(k)) { push({ k, t: null, v, note, tu: true, diaper }); continue; }
+      if (k === 'sleep') {
+        const dur = rng ? null : durOf(nc); const prev = recs[recs.length - 1];
+        if (rng) { push({ k, t, v, note, dq }); push({ k: 'wake', t: rng[1], v: {}, note: '' }); lastT = rng[1]; continue; }
+        if (dur && prev && prev.k === 'wake' && prev.t != null && (t === prev.t || sug === prev.t)) { push({ k, t: prev.t - dur * 60000, v, note: '' }); continue; }
+        if (dur && t != null) { push({ k, t, v, note: '', dq }); push({ k: 'wake', t: t + dur * 60000, v: {}, note: '' }); lastT = t + dur * 60000; continue; }
+        if (dur) { push({ k, t: null, v, note: `${durTxt(dur)} 잤다고 했어요`, sug }); lastT = null; continue; }
+      }
+      push({ k, t, v, note, inh, sug, guess, dq, diaper }); lastT = t != null ? t : sug != null && !guess ? lastT : null;
+    }
   }
   const q = qs.join(' ');
   return { recs, question: recs.length ? (q || null) : (q || text) };
@@ -1082,7 +1211,7 @@ function ruleBrief(p, c, since) {
   const tp = rs.filter(r => r.k === 'temp' && r.v && r.v.c != null); if (tp.length) L.push(`체온 기록: ${tp.slice(0, 3).map(r => hm(r.t) + ' ' + Number(r.v.c).toFixed(1) + '℃').join(', ')}`);
   const md = rs.filter(r => r.k === 'med'); if (md.length) L.push(`투약 기록(실제로 먹인 기록): ${md.slice(0, 3).map(r => hm(r.t) + ' ' + (desc({ k: r.k, v: r.v, note: '' }) || '약')).join(', ')}. 다음 약은 마지막 투약 시간과 처방받은 간격을 확인하고 주세요.`);
   if (p.req && p.req.text && /약|투약|해열제|시럽|연고|안약/.test(p.req.text)) L.push(`요청에 약이 있어요. ${md.length ? '위 투약 기록이 요청받은 약인지 확인해 주세요.' : '아직 먹인 기록은 없어요.'} 약 이름·양·시간은 ${parentName()}에게 다시 확인하고, 먹인 뒤에는 \'약\'으로 기록해 주세요.`);
-  const odd = rs.filter(r => r.k === 'poo' && r.v && r.v.state && r.v.state !== '보통'); if (odd.length) L.push(`대변 상태: ${odd.map(r => hm(r.t) + ' ' + r.v.state).join(', ')}`);
+  const odd = rs.filter(r => r.k === 'poo' && r.v && r.v.state && r.v.state !== '보통'); if (odd.length) L.push(`대변 상태: ${odd.map(r => tOf(r) + ' ' + r.v.state).join(', ')}`);
   const sk = rs.filter(r => (r.k === 'sick' || r.k === 'observe' || r.k === 'memo') && r.note).slice(0, 3); if (sk.length) L.push(`메모: ${sk.map(r => r.note.slice(0, 40)).join(' / ')}`);
   if (c.profile && c.profile.allergy) L.push(`알레르기·주의: ${c.profile.allergy}`);
   return L.join('\n');
@@ -1230,7 +1359,7 @@ const talkBox = (id, ph) => `<div class="talk"><textarea id="${id}" rows="1" pla
 /* ----- 공통 조각 ----- */
 function recLi(r) {
   const it = ITEMS[r.k] || { n: r.k, ic: 'memo', g: 'memo' }; const d = desc(r); const by = r.by && r.by.name ? r.by.name : '';
-  return `<li><button class="rec" data-act="edit" data-day="${esc(r.day)}" data-id="${esc(r.id)}"><span class="t">${hm(r.t)}</span><span class="ic g-${it.g}">${icon(it.ic)}</span><span class="what"><b>${esc(it.n)}</b>${d ? `<div class="d">${esc(d)}</div>` : ''}</span>${r.v && r.v.photo && canSeePhoto(r) ? `<img class="tthumb" data-photo="${esc(r.v.photo)}" alt="기록 사진">` : ''}<span class="by">${esc(by)}</span></button></li>`;
+  return `<li><button class="rec" data-act="edit" data-day="${esc(r.day)}" data-id="${esc(r.id)}">${r.v && r.v.tu ? '<span class="t tu">시간<br>모름</span>' : `<span class="t">${hm(r.t)}</span>`}<span class="ic g-${it.g}">${icon(it.ic)}</span><span class="what"><b>${esc(it.n)}</b>${d ? `<div class="d">${esc(d)}</div>` : ''}</span>${r.v && r.v.photo && canSeePhoto(r) ? `<img class="tthumb" data-photo="${esc(r.v.photo)}" alt="기록 사진">` : ''}<span class="by">${esc(by)}</span></button></li>`;
 }
 function summaryHtml(cid, k, title) {
   const ch = child(); const s = dayStats(cid, k); const a = ageOf(ch.birth, keyToDate(k).getTime() + DAY - 1); const items = new Set(itemsOf(ch));
@@ -1465,7 +1594,7 @@ function careForPartner(main, m) {
     if (p.req && p.req.text) h += `<div class="mission" style="margin:0 0 12px"><b>${esc(parentName())}의 전달 요청</b>${esc(p.req.text)}</div>`;
     if (c) {
       const all = recordsOf(c.id); const rs = all.filter(r => r.t >= since);
-      const last = ks2 => all.find(r => ks2.includes(r.k));
+      const last = ks2 => all.find(r => ks2.includes(r.k) && !(r.v && r.v.tu));
       const lf = last(['formula', 'breast']), ld = last(['pee', 'poo']), lm = last(['med', 'supp']);
       const ss = sleepSessions(c.id); const lw = all.find(r => r.k === 'wake' || r.k === 'sleep');
       const state = ss.ongoing ? `${hm(ss.ongoing)}부터 자는 중` : lw && lw.k === 'wake' ? `${hm(lw.t)}부터 깨어 있어요` : '';
@@ -1474,7 +1603,7 @@ function careForPartner(main, m) {
       const night = rs.filter(r => { const hh = new Date(r.t).getHours(); return hh >= 21 || hh < 7; });
       const special = rs.filter(r => ['temp', 'med', 'supp', 'hospital', 'observe', 'memo', 'emotion'].includes(r.k) || r.note || (r.v && r.v.state && r.v.state !== '보통'));
       h += `<h3>${esc(c.name)} · ${esc(ageOf(c.birth).label)}${ks.length > 1 ? ` <span class="muted small">(다른 아이는 위에서 골라요)</span>` : ''}</h3>${recordAlerts(c.id, c).map(alertHtml).join('')}
-<div class="bgrid">${tile('마지막 수유', lf ? hm(lf.t) + (desc({ k: lf.k, v: lf.v, note: '' }) ? ' · ' + desc({ k: lf.k, v: lf.v, note: '' }) : '') : '')}${tile('이 기간 수면', st.sleepMin >= 1 ? durTxt(st.sleepMin) : '')}${tile('마지막 기저귀', ld ? hm(ld.t) + ' · ' + ITEMS[ld.k].n : '')}${tile('지금 상태', state)}${tile('마지막 투약', lm ? hm(lm.t) + ' · ' + (desc({ k: lm.k, v: lm.v, note: '' }) || ITEMS[lm.k].n) : '')}${tile('이 기간 기록', rs.length ? rs.length + '건' : '')}</div>`;
+<div class="bgrid">${tile('마지막 수유', lf ? hm(lf.t) + (desc({ k: lf.k, v: lf.v, note: '' }) ? ' · ' + desc({ k: lf.k, v: lf.v, note: '' }) : '') : '')}${tile('이 기간 수면', st.sleepMin >= 1 ? durTxt(st.sleepMin) : '')}${tile('마지막 기저귀', ld ? hm(ld.t) + ' · ' + ITEMS[ld.k].n : '')}${tile('지금 상태', state)}${tile('마지막 투약', lm ? hm(lm.t) + ' · ' + (desc({ k: lm.k, v: lm.v, note: '' }) || ITEMS[lm.k].n) : '')}${tile('이 기간 기록', rs.length ? rs.length + '건' : '')}</div>${rs.some(r => r.v && r.v.tu) ? `<p class="small muted" style="margin:8px 0 0">시각을 모르는 기록이 ${rs.filter(r => r.v && r.v.tu).length}건 있어요. 마지막 시각 계산에서는 빼 두었어요.</p>` : ''}`;
       if (night.length) h += `<p class="small" style="margin:10px 0 2px"><b>밤사이 기록</b></p><ul class="tl">${night.slice(0, 12).map(recLi).join('')}</ul>`;
       h += special.length ? `<p class="small" style="margin:10px 0 2px"><b>건강·특이사항</b></p><ul class="tl">${special.slice(0, 10).map(recLi).join('')}</ul>` : `<p class="muted small" style="margin:10px 0 0">건강·특이사항 기록 없음(미기록)</p>`;
       const br = toriList(c.id).find(e => e.kind === 'brief' && e.d === todayKey() && e.by && e.by.pid === m.pid);
@@ -1497,7 +1626,7 @@ function careForPartner(main, m) {
 }
 function statsOf(rs, cid) {
   const s = { n: rs.length, feed: 0, formulaMl: 0, food: 0, pee: 0, poo: 0, maxTemp: null, med: 0, sleepMin: 0 };
-  for (const r of rs) { const v = r.v || {}; if (r.k === 'breast' || r.k === 'formula') s.feed++; if (r.k === 'formula') s.formulaMl += Number(v.ml) || 0; if (['babyfood', 'meal', 'snack'].includes(r.k)) s.food++; if (r.k === 'pee') s.pee++; if (r.k === 'poo') s.poo++; if (r.k === 'temp' && v.c != null) s.maxTemp = Math.max(s.maxTemp ?? 0, Number(v.c)); if (r.k === 'med' || r.k === 'supp') s.med++; }
+  for (const r of rs) { const v = r.v || {}; if (r.k === 'breast' || r.k === 'formula') s.feed++; if (r.k === 'formula') s.formulaMl += Number(v.ml) || 0; if (['babyfood', 'meal', 'snack'].includes(r.k)) s.food++; if (r.k === 'pee') s.pee += v.n > 1 ? v.n : 1; if (r.k === 'poo') s.poo += v.n > 1 ? v.n : 1; if (r.k === 'temp' && v.c != null) s.maxTemp = Math.max(s.maxTemp ?? 0, Number(v.c)); if (r.k === 'med' || r.k === 'supp') s.med++; }
   if (rs.length) { const a = Math.min(...rs.map(r => r.t)), b = Date.now(); const { out, ongoing } = sleepSessions(cid); for (const [x, y] of ongoing ? out.concat([[ongoing, b]]) : out) { const u = Math.max(x, a), w = Math.min(y, b); if (w > u) s.sleepMin += (w - u) / 60000; } }
   return s;
 }
@@ -1724,7 +1853,7 @@ function detailSheet(k, rec, edit, cid = S.cid) {
   const cw = canWrite(cid);
   const sh = openSheet(`<h2><span class="ic g-${it.g}">${icon(it.ic)}</span>${edit ? '기록 고치기 · ' : ''}${esc(it.n)}</h2>
 <fieldset ${cw.ok ? '' : 'disabled'}>
-<div class="row" style="margin-bottom:14px"><input type="date" id="f-date" aria-label="날짜" value="${dkey(rec.t)}" max="${todayKey()}" style="flex:1.2;width:auto"><input type="time" id="f-time" aria-label="시각" value="${hm(rec.t)}" style="flex:1;width:auto"></div>
+<div class="row" style="margin-bottom:14px"><input type="date" id="f-date" aria-label="날짜" value="${dkey(rec.t)}" max="${todayKey()}" style="flex:1.2;width:auto"><input type="time" id="f-time" aria-label="시각" value="${rec.v && rec.v.tu ? '' : hm(rec.t)}" style="flex:1;width:auto"></div>${rec.v && rec.v.tu ? '<p class="small muted" style="margin:-6px 0 12px">시간 모름으로 남긴 기록이에요. 시각을 고르면 그 시각으로 바뀌어요.</p>' : ''}
 ${fieldsHtml(k, pre, rec.note)}
 ${rec.v && rec.v.photo && canSeePhoto(rec) ? `<img class="pphoto" data-photo="${esc(rec.v.photo)}" alt="기록 사진">` : ''}
 ${it.f !== 'text' ? `<div class="field"><label for="f-note">메모 (선택)</label><input type="text" id="f-note" maxlength="200" value="${esc(rec.note || '')}"></div>` : ''}
@@ -1762,7 +1891,10 @@ async function doSave(k, t, v, note, src = 'tap') {
 async function onSave() {
   const sh = sheetEl; const { k, edit, rec, cid } = sh._ctx; const f = readFields(sh, k);
   if (f.miss) return formErr(sh, f.miss);
-  const t = readDT(sh); if (t == null) return formErr(sh, '날짜와 시각을 확인해 주세요.');
+  const keepTu = edit && rec.v && rec.v.tu && !sh.querySelector('#f-time').value;
+  let t = keepTu ? null : readDT(sh);
+  if (keepTu) { const dv = sh.querySelector('#f-date').value; if (!dv) return formErr(sh, '날짜를 확인해 주세요.'); const b0 = keyToDate(dv); b0.setHours(12, 0, 0, 0); t = Math.min(b0.getTime(), Date.now()); f.v.tu = true; }
+  if (t == null) return formErr(sh, '날짜와 시각을 확인해 주세요.');
   if (t > Date.now() + 60000) return formErr(sh, '지금보다 뒤의 시각은 기록할 수 없어요.');
   if (edit && rec.v && rec.v.photo) f.v.photo = rec.v.photo;
   closeSheet();
@@ -1857,8 +1989,8 @@ async function talkSend() {
   const ch = child(); const btn = $('[data-act="talk-send"]'); btn.disabled = true;
   let parsed;
   try {
-    if (!aiOff()) { try { parsed = fromParsed(await aiParse(text)); } catch (e) { parsed = localParse(text, ch); if (e && e.code === 'not_granted') aiErr(e); } }
-    else parsed = localParse(text, ch);
+    if (!aiOff()) { try { parsed = fromParsed(await aiParse(text)); } catch (e) { parsed = localParse(text, ch, kids(), S.cid); if (e && e.code === 'not_granted') aiErr(e); } }
+    else parsed = localParse(text, ch, kids(), S.cid);
   } finally { btn.disabled = false; }
   if (!parsed.recs.length) {
     if (parsed.question) { ta.value = ''; autoGrow(ta); go('tori'); ask(parsed.question); return; }
@@ -1874,17 +2006,17 @@ function draftValHtml(d) {
   const d2 = desc({ k: d.k, v, note: '' }); return d2 ? `<p class="small" style="margin:6px 0 0">${esc(d2)}</p>` : '';
 }
 function confirmSheet(parsed, text, onDone) {
-  const ch = child(); const al = textAlerts(text, ch); const tk = todayKey();
+  const ch = child(); const al = textAlerts(text, ch); const tk = todayKey(); const anyKid = parsed.recs.some(d => d.cid) && kids().length > 1;
   const rows = parsed.recs.map((d, i) => {
     const it = ITEMS[d.k]; const yest = d.t && dkey(d.t) !== tk;
-    return `<div class="recrow" data-i="${i}"><div class="hd"><span class="ic g-${it.g}">${icon(it.ic)}</span><b>${esc(it.n)}</b><button type="button" class="iconbtn" data-act="draft-del" data-i="${i}" aria-label="이 기록 빼기">${icon('x')}</button></div>
-<div class="row" style="flex-wrap:nowrap"><select data-f="day" aria-label="날짜" style="flex:0 0 84px;width:auto"><option value="0" ${yest ? '' : 'selected'}>오늘</option><option value="-1" ${yest ? 'selected' : ''}>어제</option></select><input type="time" data-f="time" aria-label="시각" value="${d.t ? hm(d.t) : ''}" class="${d.t ? '' : 'need'}" style="flex:1;width:auto;min-width:0"><button type="button" class="chip" data-act="draft-now">지금</button></div>
-${d.t ? '' : '<p class="needtxt" style="margin:4px 0 0">시간이 분명하지 않아요. 언제였는지 골라 주세요.</p>'}
+    return `<div class="recrow" data-i="${i}"><div class="hd"><span class="ic g-${it.g}">${icon(it.ic)}</span><b>${esc(it.n)}${d.cn ? ` <span class="muted small">${d.ci}/${d.cn}</span>` : ''}</b><button type="button" class="iconbtn" data-act="draft-del" data-i="${i}" aria-label="이 기록 빼기">${icon('x')}</button></div>
+${anyKid ? `<div class="row" style="margin-bottom:8px"><select data-f="cid" aria-label="누구의 기록인지">${kids().map(c => `<option value="${esc(c.id)}" ${(d.cid || S.cid) === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>` : ''}<div class="row" style="flex-wrap:nowrap"><select data-f="day" aria-label="날짜" style="flex:0 0 84px;width:auto"><option value="0" ${yest ? '' : 'selected'}>오늘</option><option value="-1" ${yest ? 'selected' : ''}>어제</option></select><input type="time" data-f="time" aria-label="시각" value="${d.t ? hm(d.t) : ''}" class="${d.t || d.tu ? '' : 'need'}"${d.tu ? ' disabled' : ''} style="flex:1;width:auto;min-width:0"><button type="button" class="chip" data-act="draft-now">지금</button></div>
+${draftHint(d, S.cid)}
 ${draftValHtml(d)}${d.note ? `<p class="small" style="margin:6px 0 0">메모: ${esc(d.note)}</p>` : ''}</div>`;
   }).join('');
-  const sh = openSheet(`<h2>${icon('sparkles')}이렇게 기록할까요?</h2>${al.length ? `<div class="col" style="margin-bottom:12px">${al.map(alertHtml).join('')}</div>` : ''}<p class="muted small" style="margin:0 0 10px">“${esc(text)}”</p>${rows}
+  const sh = openSheet(`<h2>${icon('sparkles')}토리가 이렇게 이해했어요</h2>${al.length ? `<div class="col" style="margin-bottom:12px">${al.map(alertHtml).join('')}</div>` : ''}<p class="muted small" style="margin:0 0 10px">“${esc(text)}”</p>${anyKid ? '<div class="watch" style="margin-bottom:12px">말에 다른 아이 이름이 있어서 아이별로 나눠 두었어요. 맞는지 확인해 주세요.</div>' : ''}${rows}
 ${parsed.question ? `<div class="watch" style="margin-bottom:12px">질문은 저장한 뒤 토리에게 물어볼게요: “${esc(parsed.question)}”</div>` : ''}
-<div class="sheetfoot"><button class="btn" data-act="close">취소</button><button class="btn primary" data-act="draft-save">모두 저장</button></div>`);
+<div class="sheetfoot"><button class="btn" data-act="close">취소</button><button class="btn primary" data-act="draft-save">확인하고 모두 저장하기</button></div>`);
   sh._ctx = { drafts: parsed.recs.slice(), question: parsed.question, onDone };
 }
 async function draftSave() {
@@ -1892,22 +2024,26 @@ async function draftSave() {
   for (const row of $$('.recrow', sh)) {
     const d = ctx.drafts[Number(row.dataset.i)]; if (!d) continue; const it = ITEMS[d.k];
     const tm = row.querySelector('[data-f="time"]'); const off = Number(row.querySelector('[data-f="day"]').value);
+    const rc = row.querySelector('[data-f="cid"]'); const rcid = rc ? rc.value : (d.cid || cid); const kd = row.querySelector('[data-f="kind"]'); const kk = kd ? kd.value : d.k;
+    const tuB = row.querySelector('[data-f="tu"]');
+    if (tuB && tuB.checked) { const b0 = new Date(keyToDate(todayKey()).getTime() + off * DAY + 3600000); b0.setHours(12, 0, 0, 0); addTodo(todo, kk, rcid, Math.min(b0.getTime(), Date.now()), { ...d.v, tu: true }, d.note || ''); continue; }
     if (!/^\d{1,2}:\d{2}/.test(tm.value)) { tm.classList.add('need'); bad = true; continue; }
     const [h, m] = tm.value.split(':').map(Number); const base = new Date(keyToDate(todayKey()).getTime() + off * DAY + 3600000); base.setHours(h, m, 0, 0); const t = base.getTime();
     if (t > Date.now() + 60000) { tm.classList.add('need'); bad = true; continue; }
     const v = { ...d.v };
     const ml = row.querySelector('[data-f="ml"]'); if (ml) { v.ml = ml.value === '' ? null : Number(ml.value); if (it.req && !(v.ml > 0)) { ml.classList.add('need'); bad = true; continue; } }
     const c = row.querySelector('[data-f="c"]'); if (c) { v.c = c.value === '' ? null : Number(c.value); v.site = row.querySelector('[data-f="site"]').value; if (v.c == null || v.c < 34 || v.c > 43) { c.classList.add('need'); bad = true; continue; } }
-    todo.push({ k: d.k, t, v, note: d.note || '' });
+    addTodo(todo, kk, rcid, t, v, d.note || '');
   }
   if (bad) return formErr(sh, '노란 칸을 채워 주세요. 지금보다 뒤의 시각은 기록할 수 없어요.');
   if (!todo.length) { closeSheet(); return; }
+  for (const r of todo) { const w = canWrite(r.cid); if (!w.ok) return formErr(sh, w.why); }
   closeSheet(); const saved = []; const al = [];
   try {
-    for (const r of todo) { saved.push(await saveRecord(cid, { ...r, src: 'talk' })); al.push(...afterAlerts(r.k, r.v, r.note, ch)); }
+    for (const r of todo) { const { cid: rc, ...rr } = r; saved.push({ ...(await saveRecord(rc, { ...rr, src: 'talk' })), cid: rc }); al.push(...afterAlerts(r.k, r.v, r.note, Store.data.children[rc] || ch)); }
     ctx.onDone && ctx.onDone();
     if (al.length) showAlerts(sortAlerts(al));
-    else toast(`기록 ${saved.length}건을 저장했어요`, async () => { try { for (const s of saved) await setDel(cid, s.day, s.id, true); toast('되돌렸어요'); } catch (e) { toast(saveErr(e)); } });
+    else toast(`기록 ${saved.length}건을 저장했어요`, async () => { try { for (const s of saved) await setDel(s.cid, s.day, s.id, true); toast('되돌렸어요'); } catch (e) { toast(saveErr(e)); } });
     if (ctx.question) { go('tori'); ask(ctx.question); }
   } catch (e) { toast(saveErr(e)); }
 }
@@ -2008,7 +2144,7 @@ async function exportData(kind) {
   const ks = kids(); let data, filename;
   if (kind === 'csv') {
     const rows = [['아이', '날짜', '시간', '항목', '내용', '메모', '기록한 사람']];
-    for (const c of ks) for (const r of recordsOf(c.id).slice().reverse()) rows.push([c.name, dkey(r.t), hm(r.t), ITEMS[r.k] ? ITEMS[r.k].n : r.k, desc({ k: r.k, v: r.v, note: '' }), r.note || '', (r.by && r.by.name) || '']);
+    for (const c of ks) for (const r of recordsOf(c.id).slice().reverse()) rows.push([c.name, dkey(r.t), tOf(r), ITEMS[r.k] ? ITEMS[r.k].n : r.k, desc({ k: r.k, v: r.v, note: '' }), r.note || '', (r.by && r.by.name) || '']);
     data = '﻿' + rows.map(r => r.map(csvCell).join(',')).join('\r\n'); filename = `toriya_records_${todayKey()}.csv`;
   } else {
     data = JSON.stringify({
@@ -2193,8 +2329,9 @@ async function act(a, b) {
     case 'pn-save': { const v = txtVal(sh, 's-pn'); if (!v) return; try { await Store.merge('meta', 'family', { parentName: v }); toast('부모 호칭을 바꿨어요'); } catch (e) { toast(saveErr(e)); } break; }
     case 'export': exportData(b.dataset.v); break;
     case 'copy': { const ta = sh.querySelector('textarea'); try { await navigator.clipboard.writeText(ta.value); toast('복사했어요'); } catch (e) { ta.focus(); ta.select(); toast('선택한 내용을 복사해 주세요.'); } break; }
+    case 'draft-sug': { const row = b.closest('.recrow'); const tm = row.querySelector('[data-f="time"]'); const t = Number(b.dataset.t); tm.value = hm(t); tm.disabled = false; tm.classList.remove('need'); row.querySelector('[data-f="day"]').value = dkey(t) === todayKey() ? '0' : '-1'; const tb = row.querySelector('[data-f="tu"]'); if (tb) tb.checked = false; const n = row.querySelector('.needtxt'); if (n) n.hidden = true; b.remove(); break; }
     case 'draft-del': { const i = Number(b.dataset.i); sh._ctx.drafts[i] = null; b.closest('.recrow').remove(); if (!$$('.recrow', sh).length) closeSheet(); break; }
-    case 'draft-now': { const row = b.closest('.recrow'); const tm = row.querySelector('[data-f="time"]'); tm.value = hm(Date.now()); tm.classList.remove('need'); row.querySelector('[data-f="day"]').value = '0'; const n = row.querySelector('.needtxt'); if (n && /시간/.test(n.textContent)) n.remove(); break; }
+    case 'draft-now': { const row = b.closest('.recrow'); const tm = row.querySelector('[data-f="time"]'); tm.value = hm(Date.now()); tm.classList.remove('need'); tm.disabled = false; const tb = row.querySelector('[data-f="tu"]'); if (tb) tb.checked = false; row.querySelector('[data-f="day"]').value = '0'; const n = row.querySelector('.needtxt'); if (n && /시간/.test(n.textContent)) n.remove(); break; }
     case 'draft-save': draftSave(); break;
   }
 }
@@ -2298,6 +2435,32 @@ function birthSel(w) {
   if (y && m && cur) { const d = Math.min(Number(cur.slice(8, 10)) || 1, new Date(y, m, 0).getDate()); v = `${y}-${pad(m)}-${pad(d)}`; if (v > addDays(todayKey(), 300)) v = ''; }
   const box = w.querySelector('[data-sec="bdays"]'); if (box) box.innerHTML = bdaysHtml(y, m, v);
   setBirth(w, v);
+}
+// '시간 모름'을 누르면 시각 칸을 잠가요
+document.addEventListener('change', e => {
+  const b = e.target; if (!b || !b.matches || !b.matches('[data-f="tu"]')) return;
+  const row = b.closest('.recrow'); if (!row) return; const tm = row.querySelector('[data-f="time"]');
+  if (tm) { tm.disabled = b.checked; tm.classList.toggle('need', !b.checked && !tm.value); }
+  const nt = row.querySelector('.needtxt'); if (nt) nt.hidden = b.checked;
+});
+const addTodo = (todo, kk, c, t, v, note) => { if (kk === 'both') { todo.push({ k: 'pee', cid: c, t, v, note }); todo.push({ k: 'poo', cid: c, t, v: { ...v }, note }); } else todo.push({ k: kk, cid: c, t, v, note }); };
+const GUESS_T = { 아침: '아침 8시', 점심: '낮 12시', 저녁: '저녁 6시' };
+// 확인 화면 한 줄 안내: 추정한 것은 추정이라고 알려 드려요
+function draftHint(d, cid) {
+  const P = s => `<p class="small muted" style="margin:4px 0 0">${s}</p>`; let h = '';
+  if (d.t) {
+    if (d.inh) h += P('앞 기록과 같은 시간으로 이해했어요. 맞는지 확인해 주세요.');
+    if (d.dq) h += P('어제 일로 이해했어요. 날짜가 맞는지 확인해 주세요.');
+    const dup = recordsOf(d.cid || cid).find(r => r.k === d.k && !(r.v && r.v.tu) && Math.abs(r.t - d.t) <= 10 * 60000);
+    if (dup) h += P(`이미 비슷한 기록이 있어요(${hm(dup.t)} ${esc(ITEMS[dup.k].n)}). 같은 기록이면 오른쪽 X로 빼 주세요.`);
+  } else {
+    if (d.guess) h += P(`${d.guess} 기록이라 ${GUESS_T[d.guess]}를 추천했어요. 실제 시간을 알려 주셔도 좋아요.`);
+    if (d.sug != null) h += `<button type="button" class="chip" data-act="draft-sug" data-t="${d.sug}" style="margin-top:8px">${d.guess ? GUESS_T[d.guess] + '로 ' : '앞 기록과 같은 시각(' + hm(d.sug) + ')으로 '}넣기</button>`;
+    if (TU_OK.includes(d.k)) h += `<label class="tuchk"><input type="checkbox" data-f="tu" ${d.tu ? 'checked' : ''}> 정확한 시간은 기억나지 않아요</label>`;
+    h += `<p class="needtxt" style="margin:4px 0 0" ${d.tu ? 'hidden' : ''}>${CRIT.includes(d.k) ? '돌봄에 필요한 기록이라 시간을 한 번 더 확인해 주세요.' : TU_OK.includes(d.k) ? "시간을 골라 주시거나 '정확한 시간은 기억나지 않아요'를 눌러 주세요." : '시간이 분명하지 않아요. 언제였는지 골라 주세요.'}</p>`;
+  }
+  if (d.diaper) h += `<div class="row" style="margin-top:8px;gap:8px;align-items:center"><span class="small muted" style="flex:1">기저귀를 갈았다고 해서 소변으로 넣었어요. 대변이었다면 바꿔 주세요.</span><select data-f="kind" aria-label="기저귀 종류" style="flex:0 0 auto;width:auto"><option value="pee">소변</option><option value="poo">대변</option><option value="both">소변·대변</option></select></div>`;
+  return h;
 }
 
 }
