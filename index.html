@@ -428,7 +428,7 @@ function desc(r) {
 const COLS = ['children', 'partners', 'days', 'tori', 'meta'];
 const TRIAL = true;
 const PWA = true; // 휴대폰 설치용(PWA)으로 묶을 때 build.cjs가 true로 바꿔요.
-const APP_VER = '2026.12.15-7'; // 고칠 때마다 올리기 (pwa/sw.js의 VERSION도 같이)
+const APP_VER = '2026.12.15-8'; // 고칠 때마다 올리기 (pwa/sw.js의 VERSION도 같이)
 const NOLOGIN = true; // 로그인 없는 시험판으로 묶을 때 build.cjs가 true로 바꿔요. 기록은 이 기기(브라우저)에만 저장해요. // 시험판으로 묶을 때 build.cjs가 true로 바꿔요. 시험판은 기록을 계정마다 따로 저장해요.
 const Store = {
   mode: 'loading', db: null, slow: false, ver: 0, uid: null, noId: false, canWrite: null,
@@ -726,7 +726,7 @@ const AI = {
       this.sample = s; this.dict = d; this.downloads = dl;
       if (s && typeof s.limits === 'function') { try { const l = await s.limits(); this.img = !!(l && l.images); } catch (e) { this.img = false; } }
     }
-    if (!this.dict) this.dict = webSpeech();
+    if (!this.dict && !(isIOS() && isStandalone())) this.dict = webSpeech();
     this.ready = true;
     if (this.dict) setupDictation(); else document.body.classList.remove('nodict');
     refresh();
@@ -742,14 +742,16 @@ function webSpeech() {
     onPartial(f) { cb.p = f; }, onFinal(f) { cb.f = f; }, onState(f) { cb.s = f; },
     start() {
       return new Promise((resolve, reject) => {
-        let started = false;
+        let started = false, heard = false, silent = false, ended = false, wd = null;
+        const endWith = st => { if (ended) return; ended = true; clearTimeout(wd); cb.s && cb.s({ state: st }); };
         try { rec = new SR(); } catch (e) { reject({ code: 'unavailable' }); return; }
         rec.lang = 'ko-KR'; rec.interimResults = true; rec.continuous = !isIOS();
         const to = setTimeout(() => { if (!started) { try { rec.abort(); } catch (e) { } reject({ code: 'unavailable' }); } }, 7000);
-        rec.onstart = () => { started = true; clearTimeout(to); cb.s && cb.s({ state: 'listening' }); resolve(); };
-        rec.onresult = e => { let fin = '', mid = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) fin += r[0].transcript; else mid += r[0].transcript; } if (fin && cb.f) cb.f({ text: fin.trim() }); if (cb.p) cb.p({ text: mid.trim() }); };
+        rec.onstart = () => { started = true; clearTimeout(to); cb.s && cb.s({ state: 'listening' }); resolve();
+          wd = setTimeout(() => { if (!heard) { silent = true; try { rec.abort(); } catch (e) { } endWith('silent'); } }, 8000); };
+        rec.onresult = e => { heard = true; let fin = '', mid = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) fin += r[0].transcript; else mid += r[0].transcript; } if (fin && cb.f) cb.f({ text: fin.trim() }); if (cb.p) cb.p({ text: mid.trim() }); };
         rec.onerror = e => { const code = e.error === 'not-allowed' ? 'not_granted' : e.error === 'no-speech' || e.error === 'aborted' ? 'dismissed' : 'unavailable'; if (!started) { clearTimeout(to); reject({ code }); } };
-        rec.onend = () => { cb.s && cb.s({ state: 'idle' }); };
+        rec.onend = () => { endWith(silent ? 'silent' : 'idle'); };
         try { rec.start(); } catch (e) { reject({ code: 'unavailable' }); }
       });
     },
@@ -2083,18 +2085,18 @@ async function ask(q) {
 }
 
 /* ===== 말로 입력 ===== */
-let dictTarget = null, dictBase = '', listening = false;
+let dictTarget = null, dictBase = '', listening = false, silentN = 0;
 const joinTxt = (a, b) => { a = (a || '').trimEnd(); b = (b || '').trim(); return a ? (b ? a + ' ' + b : a) : b; };
 function setupDictation() {
   const d = AI.dict; document.body.classList.remove('nodict');
   d.onPartial(({ text }) => { if (dictTarget) { dictTarget.value = joinTxt(dictBase, text); autoGrow(dictTarget); } });
   d.onFinal(({ text }) => { if (dictTarget) { dictBase = joinTxt(dictBase, text); dictTarget.value = dictBase; autoGrow(dictTarget); } });
-  d.onState(({ state }) => { listening = state === 'listening'; dictStatus(state); $$('.mic').forEach(b => { const on = listening && dictTarget && b.dataset.for === dictTarget.id; b.classList.toggle('on', !!on); b.setAttribute('aria-label', on ? '말하기 멈추기' : '말로 입력'); }); });
+  d.onState(({ state }) => { listening = state === 'listening'; if (state === 'silent') { silentN++; if (silentN >= 2) AI.dict = null; } else if (state !== 'listening') silentN = 0; dictStatus(state); $$('.mic').forEach(b => { const on = listening && dictTarget && b.dataset.for === dictTarget.id; b.classList.toggle('on', !!on); b.setAttribute('aria-label', on ? '말하기 멈추기' : '말로 입력'); }); });
 }
 function micClick(b) {
   const ta = document.getElementById(b.dataset.for); if (!ta) return;
   const d = AI.dict;
-  if (!d) return kbdDictate(ta);
+  if (!d) return kbdDictate(ta, isIOS() && isStandalone() ? 'pwa' : '');
   if (listening) { d.stop().catch(() => { }); return; }
   dictTarget = ta; dictBase = ta.value;
   let p; try { p = d.start(); } catch (e) { p = Promise.reject(e); }
@@ -2109,16 +2111,17 @@ function kbdDictate(ta, why) {
   dictTarget = ta;
   try { ta.focus(); } catch (e) { }
   const where = isIOS() ? '자판 아래쪽 🎤' : '자판의 🎤(음성 입력)';
-  const pre = why === 'deny' ? '마이크 권한이 꺼져 있어서 휴대폰 자판으로 받아 적을게요. ' : why === 'na' ? '이 화면에서는 앱 마이크를 쓸 수 없어서 휴대폰 자판으로 받아 적을게요. ' : '';
+  const pre = why === 'pwa' ? '아이폰 홈 화면 앱에서는 앱 마이크 대신 휴대폰 자판으로 받아 적어요. ' : why === 'deny' ? '마이크 권한이 꺼져 있어서 휴대폰 자판으로 받아 적을게요. ' : why === 'na' ? '이 화면에서는 앱 마이크를 쓸 수 없어서 휴대폰 자판으로 받아 적을게요. ' : '';
   const msg = pre + `글칸을 누른 뒤 ${where} 버튼을 눌러 말해 주세요.`;
   $$('.dstat').forEach(p => { p.hidden = true; });
   const p = $(`[data-dstat="${ta.id}"]`); if (p) { p.textContent = '🎙 ' + msg; p.hidden = false; } else toast(msg);
 }
 function dictStatus(state) {
   $$('.dstat').forEach(p => { p.hidden = true; });
-  if (!dictTarget) return; const p = $(`[data-dstat="${dictTarget.id}"]`); if (!p) return;
+  if (!dictTarget) return; const p = $(`[data-dstat="${dictTarget.id}"]`); if (!p) { if (state === 'silent' && !dictTarget.value.trim()) toast('말소리가 들리지 않아서 멈췄어요. 다시 누르거나 휴대폰 자판의 🎤로 말해 주세요.'); return; }
   if (state === 'listening') { p.textContent = '🎙 듣고 있어요… 다 말했으면 마이크를 한 번 더 눌러 주세요.'; p.hidden = false; }
   else if (state === 'starting' || state === 'processing') { p.textContent = '받아 적는 중이에요…'; p.hidden = false; }
+  else if (state === 'silent' && !dictTarget.value.trim()) { p.textContent = '🎙 말소리가 들리지 않아서 멈췄어요. 마이크를 다시 누르거나, 글칸을 누르고 휴대폰 자판의 🎤로 말해 주세요.'; p.hidden = false; }
   else if (dictTarget.value.trim()) { p.textContent = '✔ 받아 적었어요. 내용을 확인하고 저장해 주세요.'; p.hidden = false; }
 }
 function stopDict() { if (listening && AI.dict) AI.dict.stop().catch(() => { }); }
