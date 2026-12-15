@@ -291,6 +291,16 @@ label.btn{cursor:pointer}
 .banner.install span{flex:1}
 .iconbtn.sm{width:36px;height:36px;flex:none}
 
+.bsel{display:grid;grid-template-columns:1.25fr 1fr;gap:8px}
+.bcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px;text-align:center}
+.bwk{font-size:13px;color:var(--ink3);padding:2px 0}
+.bwk.sun{color:var(--danger)}
+.bday{min-height:42px;border-radius:10px;border:1.5px solid transparent;background:var(--surface2);font-size:15px;padding:0}
+.bday.today{border-color:var(--sky)}
+.bday[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:light-dark(#fff,#1C1713);font-weight:700}
+.bday:disabled{opacity:.3}
+.bsum{margin:8px 0 0;font-size:15px;font-weight:700;color:var(--ink)}
+
 </style>
 </head>
 <body>
@@ -1272,10 +1282,32 @@ ${kidFields({})}
 <button class="btn primary block" type="submit">시작하기</button></form>
 <p class="disc" style="margin-top:12px">아이를 더 추가하는 건 시작한 뒤에 할 수 있어요. ${esc(DISCLAIMER)}</p></section>`;
 }
+/* 생년월일: 년·월은 목록에서 고르고, 날짜는 달력에서 한 번 누르기 */
+function birthPickerHtml(v) {
+  const max = addDays(todayKey(), 300), ty = new Date().getFullYear(), maxY = Number(max.slice(0, 4));
+  const [y, m] = v ? v.split('-').map(Number) : [0, 0];
+  const years = []; for (let i = maxY; i >= ty - 14; i--) years.push(i); if (y && !years.includes(y)) years.push(y);
+  return `<div class="field" data-bpick><span class="lab" id="k-birth-lab">생년월일</span><input type="hidden" id="k-birth" value="${esc(v || '')}">
+<div class="bsel"><select data-bsel="y" aria-label="태어난 해"><option value="">년도</option>${years.map(n => `<option value="${n}" ${n === y ? 'selected' : ''}>${n}년</option>`).join('')}</select><select data-bsel="m" aria-label="태어난 달"><option value="">월</option>${[...Array(12)].map((_, i) => `<option value="${i + 1}" ${i + 1 === m ? 'selected' : ''}>${i + 1}월</option>`).join('')}</select></div>
+<div data-sec="bdays">${bdaysHtml(y, m, v)}</div><p class="bsum" data-sec="bsum" aria-live="polite">${bsumTxt(v)}</p></div>`;
+}
+function bdaysHtml(y, m, v) {
+  if (!y || !m) return '<p class="hint">년도와 월을 고르면 날짜를 바로 누를 수 있어요.</p>';
+  const max = addDays(todayKey(), 300), t = todayKey(), first = new Date(y, m - 1, 1).getDay(), n = new Date(y, m, 0).getDate();
+  let h = WK.map((w, i) => `<span class="bwk${i === 0 ? ' sun' : ''}" aria-hidden="true">${w}</span>`).join('');
+  for (let i = 0; i < first; i++) h += '<span aria-hidden="true"></span>';
+  for (let d = 1; d <= n; d++) { const k = `${y}-${pad(m)}-${pad(d)}`; h += `<button type="button" class="bday${k === t ? ' today' : ''}" data-act="bday" data-d="${k}" aria-label="${m}월 ${d}일" aria-pressed="${k === v}" ${k > max ? 'disabled' : ''}>${d}</button>`; }
+  return `<div class="bcal" role="group" aria-label="${y}년 ${m}월 날짜 고르기">${h}</div>`;
+}
+function bsumTxt(v) {
+  if (!v) return '날짜를 눌러 주세요.';
+  const d = keyToDate(v), a = ageOf(v).label;
+  return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${WK[d.getDay()]})${a ? ' · ' + a : ''}`;
+}
 function kidFields(c) {
   const pf = c.profile || {};
   return `<div class="field"><label for="k-name">아이 이름(애칭)</label><input type="text" id="k-name" maxlength="20" value="${esc(c.name || '')}" placeholder="예: 지우" autocomplete="off"></div>
-<div class="field"><label for="k-birth">생년월일</label><input type="date" id="k-birth" value="${esc(c.birth || '')}" max="${addDays(todayKey(), 300)}"></div>
+${birthPickerHtml(c.birth || '')}
 <div class="field"><span class="lab">성별 (선택)</span><div class="chips" data-chips="sex">${['여아', '남아'].map(v => `<button type="button" class="chip" data-v="${v}" aria-pressed="${c.sex === v}">${v}</button>`).join('')}</div></div>
 <div class="field"><span class="lab">먹는 방식 (돌 전 아기)</span><div class="chips" data-chips="feeding">${Object.entries(FEEDING).map(([k, v]) => `<button type="button" class="chip" data-v="${k}" aria-pressed="${c.feeding === k}">${v}</button>`).join('')}</div></div>
 <details class="field"><summary>육아 프로필 (토리가 기억해요 · 선택)</summary>
@@ -1781,6 +1813,7 @@ async function act(a, b) {
     case 'install-hide': LS.set('momoluna.installHide', true); renderBanners(); break;
     case 'open-external': location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); break;
     case 'copy-url': copyUrl(); break;
+    case 'bday': { const w = b.closest('[data-bpick]'); if (w) setBirth(w, b.dataset.d); break; }
     case 'backup-save': backupSave(); break;
     case 'backup-apply': if (sh && sh._backup) backupApply(sh._backup); break;
     case 'tori-jump': { const t = $('[data-sec="tori"]'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); break; }
@@ -1843,7 +1876,8 @@ document.addEventListener('click', e => {
   act(b.dataset.act, b);
 });
 document.addEventListener('change', async e => {
-  const inp = e.target; if (inp.matches && inp.matches('[data-backup-in]')) { const f = inp.files && inp.files[0]; inp.value = ''; if (f) backupLoad(f); return; }
+  const inp = e.target; if (inp.matches && inp.matches('[data-bsel]')) { birthSel(inp.closest('[data-bpick]')); return; }
+  if (inp.matches && inp.matches('[data-backup-in]')) { const f = inp.files && inp.files[0]; inp.value = ''; if (f) backupLoad(f); return; }
   if (!inp.matches || !inp.matches('[data-photo-in]')) return;
   const file = inp.files && inp.files[0]; inp.value = ''; if (!file || !S.panel) return;
   if (file.type && !/^image\//.test(file.type)) return toast('사진 파일을 골라 주세요.');
@@ -1906,6 +1940,20 @@ async function copyUrl() {
     try { const ta = document.createElement('textarea'); ta.value = url; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, url.length); ok = document.execCommand('copy'); ta.remove(); } catch (e) { }
   }
   toast(ok ? '주소를 복사했어요. 브라우저 주소창에 붙여 넣어 주세요.' : '복사가 안 됐어요. 주소: ' + url);
+}
+
+function setBirth(w, v) {
+  w.querySelector('#k-birth').value = v || '';
+  w.querySelectorAll('.bday').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.d === v)));
+  const s = w.querySelector('[data-sec="bsum"]'); if (s) s.textContent = bsumTxt(v);
+}
+function birthSel(w) {
+  if (!w) return;
+  const y = Number(w.querySelector('[data-bsel="y"]').value), m = Number(w.querySelector('[data-bsel="m"]').value);
+  const cur = w.querySelector('#k-birth').value; let v = '';
+  if (y && m && cur) { const d = Math.min(Number(cur.slice(8, 10)) || 1, new Date(y, m, 0).getDate()); v = `${y}-${pad(m)}-${pad(d)}`; if (v > addDays(todayKey(), 300)) v = ''; }
+  const box = w.querySelector('[data-sec="bdays"]'); if (box) box.innerHTML = bdaysHtml(y, m, v);
+  setBirth(w, v);
 }
 
 }

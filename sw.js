@@ -1,5 +1,5 @@
 /* 토리야 PWA 서비스 워커: 화면 파일을 보관해 인터넷 없이도 열리게 해요. 기록은 휴대폰 저장소(localStorage)에 있어서 여기서 다루지 않아요. */
-const VERSION = 'toriya-v2';
+const VERSION = 'toriya-v3';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
