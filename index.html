@@ -2,15 +2,15 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>토리야</title>
-<meta name="claude:search" content="토리야 육아 기록 앱, AI 육아 멘토 토리, 수유 수면 배변 체온 기록, 돌봄 파트너 모닝 브리핑, 하루 리포트">
+<title>토리</title>
+<meta name="claude:search" content="토리 육아 기록 앱, AI 육아 멘토 토리, 수유 수면 배변 체온 기록, 돌봄 파트너 모닝 브리핑, 하루 리포트">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#F8F2EA">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="토리야">
+<meta name="apple-mobile-web-app-title" content="토리">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -313,6 +313,28 @@ label.btn{cursor:pointer}
 .rpfoot{position:sticky;bottom:calc(66px + env(safe-area-inset-bottom));z-index:5;display:flex;gap:8px;align-items:center;margin:12px -14px -14px;padding:10px 14px 12px;background:var(--surface);border-top:1px solid var(--line);border-radius:0 0 18px 18px}
 .rpfoot .pbtn{flex:0 0 auto;padding-left:12px;padding-right:12px;white-space:nowrap}
 .rpfoot [data-act="psave"]{flex:1;min-width:0}
+/* 홈 V3.0: 인사·토리 기억 → 말로 기록 → 오늘 한눈에 → 간편 기록 */
+.hello{margin:0}
+.hello .hi{margin:2px 2px 10px;display:flex;flex-direction:column;gap:2px}
+.hello .hi b{font-family:var(--title);font-weight:400;font-size:22px;line-height:1.3}
+.hello .hi span{font-size:14px;color:var(--ink3)}
+.remember{display:flex;gap:10px;align-items:flex-start;padding:14px;border-radius:var(--r);background:var(--pick);border:1.5px solid light-dark(#CFE0C6,#3A4E37)}
+.remember .grow{min-width:0;flex:1}
+.remember b{font-family:var(--title);font-weight:400;font-size:17px;display:block}
+.remember p{margin:4px 0 10px;line-height:1.55}
+.remember .fb{margin:0 0 10px}
+.vhero{background:var(--voice)}
+.vhero .vt{font-size:21px;margin:0 0 4px}
+.vhero .vsub{margin:0 0 14px;color:var(--ink2);font-size:15px;line-height:1.5}
+.mic.bigmic{width:100%;height:64px;border-radius:18px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:18px;font-weight:700;margin:0 0 12px}
+.mic.bigmic svg{width:26px;height:26px}
+.bigmic .l2{display:none}.bigmic.on .l1{display:none}.bigmic.on .l2{display:inline}
+.vhero .talk textarea{background:var(--surface)}
+#vhero{scroll-margin-top:132px}
+
+[data-sec="glance"] .empty img{width:84px;border-radius:18px}
+.remember p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.remember .fubtn{gap:8px;flex-wrap:wrap}
 
 </style>
 </head>
@@ -438,7 +460,7 @@ function desc(r) {
 const COLS = ['children', 'partners', 'days', 'tori', 'meta'];
 const TRIAL = true;
 const PWA = true; // 휴대폰 설치용(PWA)으로 묶을 때 build.cjs가 true로 바꿔요.
-const APP_VER = '2026.12.15-12'; // 고칠 때마다 올리기 (pwa/sw.js의 VERSION도 같이)
+const APP_VER = '2026.12.16-13'; // 고칠 때마다 올리기 (pwa/sw.js의 VERSION도 같이)
 const NOLOGIN = true; // 로그인 없는 시험판으로 묶을 때 build.cjs가 true로 바꿔요. 기록은 이 기기(브라우저)에만 저장해요. // 시험판으로 묶을 때 build.cjs가 true로 바꿔요. 시험판은 기록을 계정마다 따로 저장해요.
 const Store = {
   mode: 'loading', db: null, slow: false, ver: 0, uid: null, noId: false, canWrite: null,
@@ -566,13 +588,15 @@ function saveErr(e) {
 
 /* ===== 기록 계산 ===== */
 const memo = { ver: -1, recs: {} };
+const isPrivRec = r => r.k === 'memo' && !(r.v && r.v.share);
 function recordsOf(cid) {
-  if (memo.ver !== Store.ver) { memo.ver = Store.ver; memo.recs = {}; }
+  const part = typeof S !== 'undefined' && S.me && S.me.role === 'partner'; const vk = Store.ver + (part ? ':p' : '');
+  if (memo.ver !== vk) { memo.ver = vk; memo.recs = {}; }
   if (memo.recs[cid]) return memo.recs[cid];
   const out = [];
   for (const [did, day] of Object.entries(Store.data.days)) {
     if (!day || day.c !== cid) continue;
-    for (const [rid, r] of Object.entries(day.items || {})) if (r && !r.del && r.k && r.t) out.push({ ...r, id: rid, day: did });
+    for (const [rid, r] of Object.entries(day.items || {})) if (r && !r.del && r.k && r.t && !(part && isPrivRec(r))) out.push({ ...r, id: rid, day: did });
   }
   out.sort((a, b) => b.t - a.t);
   return (memo.recs[cid] = out);
@@ -745,6 +769,19 @@ const AI = {
 const aiOff = () => !AI.sample;
 function aiOffTxt() { return !AI.ready ? '토리를 깨우는 중이에요…' : NOLOGIN ? '지금 토리는 기본 모드예요. 미리 준비된 육아 가이드에서 월령·기록·미션 피드백에 맞춰 골라 드려요. 모든 질문에 답하는 AI 상담은 아니에요.' : '지금 토리는 기본 모드예요. 미리 준비된 육아 가이드에서 월령·기록·미션 피드백에 맞춰 골라 드려요. 모든 질문에 답하는 AI 상담은 아니에요. Claude에서 이 앱을 열면 토리 AI를 쓸 수 있어요.'; }
 /* Claude 음성 입력이 없을 때 쓰는 브라우저 음성 인식 (크롬·사파리 등) */
+/* 안드로이드 크롬은 같은 말을 결과 두 개로 보내거나, 앞말을 포함한 누적 문장을 보내요. 겹치는 부분은 한 번만 남겨요. */
+const nzTx = s => (s || '').replace(/\s+/g, '');
+function skipTx(s, n) { let c = 0, j = 0; while (j < s.length && c < n) { if (!/\s/.test(s[j])) c++; j++; } return s.slice(j).trim(); }
+function dedupTx(t) { t = (t || '').trim(); const T = nzTx(t); for (let k = Math.floor(T.length / 2); k >= 3; k--) if (T.slice(0, k) === T.slice(k, 2 * k)) return dedupTx(skipTx(t, k)); return t; }
+function mergeTx(a, b) {
+  a = (a || '').trim(); b = (b || '').trim(); if (!a) return b; if (!b) return a;
+  const A = nzTx(a), B = nzTx(b);
+  if (B.startsWith(A)) return b;
+  if (A.includes(B)) return a;
+  for (let k = Math.min(A.length, B.length) - 1; k >= 2; k--) if (A.endsWith(B.slice(0, k))) return (a + ' ' + skipTx(b, k)).trim();
+  return a + ' ' + b;
+}
+function restTx(full, done) { if (!done) return (full || '').trim(); const m = mergeTx(done, full); return nzTx(m).startsWith(nzTx(done)) ? skipTx(m, nzTx(done).length) : ''; }
 function webSpeech() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return null;
   const cb = {}; let rec = null;
@@ -752,14 +789,16 @@ function webSpeech() {
     onPartial(f) { cb.p = f; }, onFinal(f) { cb.f = f; }, onState(f) { cb.s = f; },
     start() {
       return new Promise((resolve, reject) => {
-        let started = false, heard = false, silent = false, ended = false, wd = null;
+        let started = false, heard = false, silent = false, ended = false, wd = null, said = '';
         const endWith = st => { if (ended) return; ended = true; clearTimeout(wd); cb.s && cb.s({ state: st }); };
         try { rec = new SR(); } catch (e) { reject({ code: 'unavailable' }); return; }
         rec.lang = 'ko-KR'; rec.interimResults = true; rec.continuous = !isIOS();
         const to = setTimeout(() => { if (!started) { try { rec.abort(); } catch (e) { } reject({ code: 'unavailable' }); } }, 7000);
         rec.onstart = () => { started = true; clearTimeout(to); cb.s && cb.s({ state: 'listening' }); resolve();
           wd = setTimeout(() => { if (!heard) { silent = true; try { rec.abort(); } catch (e) { } endWith('silent'); } }, 8000); };
-        rec.onresult = e => { heard = true; let fin = '', mid = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) fin += r[0].transcript; else mid += r[0].transcript; } if (fin && cb.f) cb.f({ text: fin.trim() }); if (cb.p) cb.p({ text: mid.trim() }); };
+        rec.onresult = e => { heard = true; let fin = '', mid = ''; for (let i = 0; i < e.results.length; i++) { const r = e.results[i]; const t = dedupTx(r[0] && r[0].transcript || ''); if (!t) continue; if (r.isFinal) fin = mergeTx(fin, t); else mid = mergeTx(mid, t); }
+          const add = restTx(fin, said); if (add) { said = mergeTx(said, add); cb.f && cb.f({ text: add }); }
+          if (cb.p) cb.p({ text: restTx(mid, said) }); };
         rec.onerror = e => { const code = e.error === 'not-allowed' ? 'not_granted' : e.error === 'no-speech' || e.error === 'aborted' ? 'dismissed' : 'unavailable'; if (!started) { clearTimeout(to); reject({ code }); } };
         rec.onend = () => { endWith(silent ? 'silent' : 'idle'); };
         try { rec.start(); } catch (e) { reject({ code: 'unavailable' }); }
@@ -774,7 +813,7 @@ function aiErr(e) {
   if (c === 'rate_limited') return '토리가 잠시 쉬고 있어요. 조금 뒤 다시 눌러 주세요.';
   return '토리가 답하지 못했어요. 잠시 뒤 다시 시도해 주세요.';
 }
-const TORI_RULES = `너는 육아 앱 '토리야'의 AI 육아 동반자 '토리'야. 부모에게 따뜻하고 차분한 해요체로 말해.
+const TORI_RULES = `너는 AI 육아 비서 '토리'야. 부모에게 따뜻하고 차분한 해요체로 말해.
 지켜야 할 것:
 - 의료 진단, 정상·비정상 판정, 발달장애 같은 진단명 언급은 하지 마. 걱정되면 소아청소년과 상담을 권해.
 - 기록이 없는 것은 '모른다'로 다루고, 부족하다고 판단하지 마.
@@ -810,7 +849,7 @@ function childContext(cid) {
   const hist = toriList(cid);
   const ment = hist.filter(e => e.kind === 'daily').slice(0, 5).map(e => `${e.d} 미션 "${e.mission || ''}" → ${fbText(e.fb)}`);
   if (ment.length) L.push('[이전 멘토링과 부모 피드백] ' + ment.join(' | '));
-  const qa = hist.filter(e => e.kind === 'qa').slice(0, 4).map(e => `${e.d} "${(e.q || '').slice(0, 80)}"`);
+  const qa = me().role === 'partner' ? [] : hist.filter(e => e.kind === 'qa').slice(0, 4).map(e => `${e.d} "${(e.q || '').slice(0, 80)}"`);
   if (qa.length) L.push('[이전 상담 질문] ' + qa.join(' | '));
   const ps = Object.values(Store.data.partners).filter(p => partnerActive(p) && (p.kids || []).includes(cid)).map(p => `${p.name}(${p.role})`);
   if (ps.length) L.push('[오늘 함께 돌보는 사람] ' + ps.join(', '));
@@ -1033,7 +1072,9 @@ function localParse(text, child, kids = [], selfId = null) {
     }
   }
   const q = qs.join(' ');
-  return { recs, question: recs.length ? (q || null) : (q || text) };
+  const aboutKid = [child, ...(kids || [])].some(c => c && c.name && text.includes(c.name)) || /아이|아기|애기|애가|우리\s*애/.test(text);
+  const feel = !aboutKid && /힘들|지쳤|지친|피곤|우울|속상|짜증\s*나|눈물|자책|외로|버거|막막|불안/.test(text);
+  return { recs, question: recs.length ? (q || null) : (q || (feel ? text : null)) };
 }
 
 /* ===== 규칙 기반 토리: AI 없이 월령·기록·프로필·피드백을 보고 정해진 안내 중에서 골라요 ===== */
@@ -1333,7 +1374,7 @@ function installBanner() {
       : '아래 버튼을 눌러 크롬에서 열어 주세요. 안 열리면 주소를 복사해 크롬 주소창에 붙여 넣어 주세요.';
     return `<div class="banner install">${icon('download')}<span><b>카카오톡 안에서는 앱을 설치할 수 없어요.</b> ${how}<br><span class="row" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn sm primary" data-act="open-external">${ios ? '사파리에서 열기' : '크롬에서 열기'}</button><button class="btn sm" data-act="copy-url">주소 복사</button></span></span>${close}</div>`;
   }
-  if (S.installEvt) return `<div class="banner install">${icon('download')}<span><b>토리야를 휴대폰에 설치해 보세요.</b> 홈 화면 아이콘으로 앱처럼 바로 열 수 있어요.<br><button class="btn sm primary" data-act="install" style="margin-top:6px">설치하기</button></span>${close}</div>`;
+  if (S.installEvt) return `<div class="banner install">${icon('download')}<span><b>토리를 휴대폰에 설치해 보세요.</b> 홈 화면 아이콘으로 앱처럼 바로 열 수 있어요.<br><button class="btn sm primary" data-act="install" style="margin-top:6px">설치하기</button></span>${close}</div>`;
   if (isIOS()) return `<div class="banner install">${icon('download')}<span><b>아이폰에 설치하기:</b> 사파리 아래 주소창 옆 ⋯ 버튼 → '공유' → 목록을 내려 '홈 화면에 추가' → '추가'를 눌러 주세요. 공유 버튼(□↑)이 바로 보이면 그 버튼을 눌러도 돼요. 아래 메뉴가 안 보이면 화면을 살짝 위로 올려 주세요.</span>${close}</div>`;
   return `<div class="banner install">${icon('download')}<span><b>휴대폰에 설치하기:</b> 크롬 오른쪽 위 ⋮ → '홈 화면에 추가' 또는 '앱 설치'를 눌러 주세요.</span>${close}</div>`;
 }
@@ -1408,7 +1449,7 @@ function toriCardHtml(cid) {
   let h = `<div class="torihead"><span class="toriav">${icon('sparkles')}</span><div class="grow"><b>오늘의 토리 멘토링</b><span class="muted small">${today && !busy ? esc(ch.name) + '의 기록을 보고 제안했어요' : esc(ch.name) + '의 기록을 보고 오늘 방향을 제안해요'}</span></div>${today && !busy ? '' : btn('받기')}</div>`;
   if (today && !busy) return h + mentoringHtml(today, true, true) + `<div class="row" style="margin-top:6px"><button class="btn ghost sm" data-act="mentor" ${!AI.ready ? 'disabled' : ''}>${icon('sparkles')}다시 받기</button></div>`;
   if (aiOff()) h += `<p class="hint" style="margin:8px 0 0">${esc(aiOffTxt())}</p>`;
-  if (prev && prev.mission && !(prev.fb && (prev.fb.tried === 'no' || prev.fb.effect))) h += `<div class="mission" style="margin-top:10px;background:var(--surface2)"><b>${esc(dLabel(prev.d))}의 미션</b>${esc(prev.mission)}${fbBlock(prev)}</div>`;
+  if (prev && prev.mission && prev.d !== addDays(tk, -1) && !(prev.fb && (prev.fb.tried === 'no' || prev.fb.effect))) h += `<div class="mission" style="margin-top:10px;background:var(--surface2)"><b>${esc(dLabel(prev.d))}의 미션</b>${esc(prev.mission)}${fbBlock(prev)}</div>`;
   return h;
 }
 
@@ -1418,33 +1459,81 @@ VIEWS.home = {
   mount(main) {
     const ch = child();
     main.innerHTML = `<div class="col" data-sec="alerts"></div>
-<div data-sec="toriline"></div>
-<section class="card qcard"><div class="qhead"><h2 class="qt">${esc(ch.name)}의 간편 기록</h2><span class="muted small">${esc(ch.name)} · ${esc(ageOf(ch.birth).label)}</span></div>
+<section class="hello" data-sec="hello"></section>
+<section class="card vhero" id="vhero"><h2 class="vt">토리야, 오늘 말이야…</h2><p class="vsub">${esc(ch.name)}의 하루를 편하게 말해 주세요. 토리가 알아서 기록으로 정리해요.</p>
+<button class="mic bigmic" data-act="mic" data-for="talk" aria-label="말로 입력">${icon('mic')}<span class="l1">말로 기록하기</span><span class="l2">듣고 있어요 · 다 말하면 눌러 주세요</span></button>
+<div class="talk"><textarea id="talk" rows="1" placeholder="글로 적어도 돼요. 예: 3시에 분유 120 먹었어" aria-label="토리에게 들려줄 이야기"></textarea><button class="send" data-act="talk-send" aria-label="보내기">${icon('send')}</button></div>
+<p class="dstat" data-dstat="talk" aria-live="polite" hidden></p>
+<p class="hint" style="margin:8px 0 0">저장하기 전에 한 번 보여 드려요. 궁금한 건 그대로 물어봐도 돼요.</p></section>
+<section class="card" data-sec="glance"></section>
+<section class="card qcard"><div class="qhead"><h2 class="qt">간편 기록</h2><span class="muted small">버튼으로 바로 남겨요</span></div>
 <div data-sec="quick"></div>
 <div id="rpanel" data-sec="panel"></div>
-<button class="vcard" id="vcard" data-act="voice-open"><span class="vmic">${icon('mic')}</span><span><b>토리야, 오늘 말이야…</b><small>메뉴에 없는 내용도 말하거나 적어서 자유롭게 기록해요.</small></span></button>
-<div class="vbox" id="vbox" hidden>${talkBox('talk', '예: 3시에 밥 반 공기 먹고 낮잠 잤어')}<p class="dstat" data-dstat="talk" aria-live="polite" hidden></p><p class="hint">토리가 기록으로 정리하고, 저장 전에 한 번 보여 드려요. 궁금한 건 그대로 물어봐도 돼요.</p></div>
 </section>
 <section class="card tori" data-sec="tori"></section>
-<section class="card" data-sec="summary"></section>
 <section class="card" data-sec="care"></section>
-<section class="card" data-sec="today"></section>
 <p class="disc">${esc(DISCLAIMER)}</p>`;
   },
   refresh(main) {
     const cid = S.cid, ch = child();
     sec(main, 'alerts').innerHTML = recordAlerts(cid, ch).map(alertHtml).join('');
-    sec(main, 'toriline').innerHTML = toriLineHtml(cid);
+    sec(main, 'hello').innerHTML = helloHtml(cid);
+    sec(main, 'glance').innerHTML = glanceHtml(cid);
     sec(main, 'quick').innerHTML = quickHtml(cid);
     const pe = sec(main, 'panel'); if (S.panel && !pe.firstChild) pe.innerHTML = panelHtml(); else if (!S.panel && pe.firstChild) pe.innerHTML = '';
     sec(main, 'tori').innerHTML = toriCardHtml(cid);
-    sec(main, 'summary').innerHTML = summaryHtml(cid, todayKey(), '오늘의 생활 요약');
     sec(main, 'care').innerHTML = careMiniHtml(cid);
-    const tr = recsOnDay(cid, todayKey());
-    sec(main, 'today').innerHTML = `<h2>${icon('clock')}오늘의 기록<button class="btn ghost sm h2act" data-act="nav" data-v="records">전체 보기</button></h2>` +
-      (tr.length ? `<ul class="tl">${tr.slice(0, 8).map(recLi).join('')}</ul>` : `<div class="empty"><img src="${HERO}" alt="">아직 오늘 기록이 없어요. 위 메뉴를 누르거나 "토리야"로 말해 보세요.</div>`);
   }
 };
+/* 받침이 있으면 '이가', 없으면 '가' (지우가, 강민이가) */
+const nameGa = n => { const c = (n || '').charCodeAt((n || '').length - 1) - 0xAC00; return n + (c >= 0 && c < 11172 && c % 28 ? '이가' : '가'); };
+const clipTx = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n) + '…' : s; };
+/* 토리가 먼저 묻는 말: 하루 한 가지만, 짧고 부드럽게 (어제 건강 기록 → 어제 이야기 → 어제 미션 → 시간대·고민) */
+function followUp(cid) {
+  const ch = Store.data.children[cid] || child(); const n = ch.name; const ga = nameGa(n); const baby = ageOf(ch.birth).months < 12;
+  const yk = addDays(todayKey(), -1); const y = recsOnDay(cid, yk);
+  if (y.some(r => r.k === 'temp')) return { kind: 'health', q: `어제 체온을 기록해 주셨네요. 오늘 ${n}의 컨디션은 어떤가요?` };
+  if (y.some(r => ['sick', 'med', 'hospital'].includes(r.k))) return { kind: 'health', q: `어제 ${n}의 건강 이야기를 남겨 주셨죠. 오늘 컨디션은 어떤가요?` };
+  const story = y.find(r => ['observe', 'memo', 'emotion', 'discipline'].includes(r.k) && r.note);
+  if (story) return { kind: 'story', q: `어제 "${clipTx(story.note, 20)}" 이야기를 들려주셨죠. 오늘은 어땠나요?` };
+  const prev = toriList(cid).find(e => e.kind === 'daily' && e.d === yk && e.mission && !(e.fb && (e.fb.tried === 'no' || e.fb.effect)));
+  if (prev) return { kind: 'mission', q: '어제 함께 이야기한 방법, 해 보셨나요? 아직 못 해 보셨어도 괜찮아요.' };
+  const h = new Date().getHours(); const w = ch.profile && ch.profile.worries;
+  if (h >= 5 && h < 11) return { kind: 'time', q: baby ? `밤사이 ${n}의 수유와 잠은 어땠나요?` : `어젯밤 ${ga} 잘 잤나요? 아침 기분은 어땠나요?` };
+  if (w && h >= 11 && h < 17) return { kind: 'worry', q: `요즘 고민하시던 "${clipTx(w, 18)}", 오늘은 어땠나요?` };
+  if (h >= 17) return { kind: 'time', q: `오늘 ${n}의 하루는 어땠나요?` };
+  if (h < 5 && baby) return { kind: 'time', q: '밤중 수유 중이시군요. 말로 남겨 두면 토리가 정리해 둘게요.' };
+  return { kind: 'time', q: '오늘은 어떤 이야기를 토리에게 들려주실래요?' };
+}
+const fuKey = cid => 'momoluna.fu.' + cid;
+function fuToday(cid) { const s = LS.get(fuKey(cid), null); return s && s.d === todayKey() ? s : null; }
+function setFu(cid, patch) { LS.set(fuKey(cid), { ...(fuToday(cid) || { d: todayKey() }), ...patch }); }
+function helloHtml(cid) {
+  const ch = child(); const d = new Date(); const h = d.getHours(); const m = me();
+  const hi = h < 5 ? '늦은 시간까지 고생 많아요' : h < 11 ? '좋은 아침이에요' : h < 17 ? '오늘도 반가워요' : '오늘 하루도 수고 많았어요';
+  const who = m.role === 'partner' ? m.name + ' 님' : parentName();
+  let card = '';
+  if (m.role !== 'partner') {
+    let st = fuToday(cid); if (!st || !st.q) { const f = followUp(cid); setFu(cid, { q: f.q, kind: f.kind }); st = fuToday(cid) || { q: f.q, kind: f.kind }; }
+    let body;
+    if (st.done) body = '<p>이야기해 주셔서 고마워요. 토리가 기억해 둘게요.</p>';
+    else if (st.later) body = '<p>알겠어요. 편할 때 언제든 들려주세요.</p>';
+    else {
+      const prev = st.kind === 'mission' ? toriList(cid).find(e => e.kind === 'daily' && e.d === addDays(todayKey(), -1) && e.mission) : null;
+      body = `<p>${esc(st.q)}</p>${prev ? fbBlock(prev) : ''}<div class="row fubtn"><button class="btn sm" data-act="fu-answer">${icon('mic')}말로 대답하기</button><button class="btn ghost sm" data-act="fu-later">나중에 이야기할게요</button></div>`;
+    }
+    card = `<div class="remember"><span class="toriav sm">${icon('sparkles')}</span><div class="grow"><b>토리가 기억하고 있어요</b>${body}</div></div>`;
+  }
+  return `<p class="hi"><b>${esc(who)}, ${hi}!</b><span>${d.getMonth() + 1}월 ${d.getDate()}일 ${WK[d.getDay()]}요일 · ${esc(ch.name)}의 하루</span></p>${card}`;
+}
+function glanceHtml(cid) {
+  const ch = child(); const tk = todayKey(); const tr = recsOnDay(cid, tk);
+  const sum = summaryHtml(cid, tk, ch.name + '의 오늘 한눈에'); const i = sum.lastIndexOf('<p class="disc"');
+  const head = i > 0 ? sum.slice(0, i) : sum, disc = i > 0 ? sum.slice(i) : '';
+  const list = tr.length ? `<h3>최근 기록</h3><ul class="tl">${tr.slice(0, 5).map(recLi).join('')}</ul>${tr.length > 5 ? `<button class="btn ghost sm block" data-act="nav" data-v="records">오늘 기록 ${tr.length}건 모두 보기</button>` : ''}`
+    : `<div class="empty"><img src="${HERO}" alt="">아직 오늘 기록이 없어요. 위에서 "토리야" 하고 편하게 말해 보세요.</div>`;
+  return head + list + disc;
+}
 /* 메뉴 칸: 잠들었어요·일어났어요는 '수면', 소변·대변은 '배변' 한 칸으로 묶어요 */
 const TILE_PAIRS = { sleep: ['T_sleep', '수면', '🌙'], wake: ['T_sleep', '수면', '🌙'], pee: ['T_diaper', '배변', '🚽'], poo: ['T_diaper', '배변', '🚽'] };
 const tilesOf = ch => tilesFrom(itemsOf(ch));
@@ -1491,7 +1580,7 @@ function panelHtml() {
   else fields = fieldsHtml(k, pre, '') + memoBox('f-note', '간단하게 기록해 주세요. (선택)', '', '메모');
   const photo = it.photo ? `<div class="field"><span class="lab">사진 (선택)</span><p class="hint" style="margin:0">아래 📷 사진·🖼️ 앨범 버튼으로 붙일 수 있어요. ${k === 'poo' ? '기저귀 속 변만 보이게 찍어 주세요. 변 색이 걱정될 때 진료에서 보여 줄 수 있어요. ' : ''}목욕·맨몸 사진은 올리지 말아 주세요. 사진은 위치 정보를 지우고 작게 줄여 저장해요.</p><div data-sec="pthumb">${pthumbHtml()}</div></div>` : '';
   return `<div class="rpanel"><div class="rphead"><b><span aria-hidden="true">${it.em}</span> ${esc(ch.name)}의 ${esc(tile.ks.length > 1 ? tile.n : it.n)} 기록</b><button class="iconbtn" data-act="pclose" aria-label="기록 칸 닫기">${icon('x')}</button></div>
-${sub}${when}${fields}${photo}${hint ? `<p class="hint" style="margin:-4px 0 10px">${esc(hint)}</p>` : ''}
+${sub}${when}${fields}${k === 'memo' ? '<label class="tuchk" style="margin:-4px 0 12px"><input type="checkbox" id="f-share"> 돌봄 선생님과도 나누기 <span class="muted small">(자유 메모는 부모님만 봐요)</span></label>' : ''}${photo}${hint ? `<p class="hint" style="margin:-4px 0 10px">${esc(hint)}</p>` : ''}
 <div class="rpfoot">${it.photo ? '<label class="btn pbtn"><input type="file" accept="image/*" capture="environment" data-photo-in hidden>📷 사진</label><label class="btn pbtn"><input type="file" accept="image/*" data-photo-in hidden>🖼️ 앨범</label>' : ''}<button class="btn primary" data-act="psave">기록 저장</button></div></div>`;
 }
 function canSeePhoto(r) { const m = me(); return m.role !== 'partner' || !!(r.by && r.by.pid && r.by.pid === m.pid); }
@@ -1672,7 +1761,7 @@ VIEWS.report = {
 
 /* ----- 처음 시작 ----- */
 function mountOnboarding(main) {
-  main.innerHTML = `<section class="card onb"><img class="hero" src="${HERO}" alt="엄마와 아기"><h1>토리야</h1><p class="lead">우리 아이의 일상을 기억하고, 성장을 이해하며,<br>부모에게 맞춤형 육아 방향을 제안하는 AI 육아 동반자</p>
+  main.innerHTML = `<section class="card onb"><img class="hero" src="${HERO}" alt="엄마와 아기"><h1>토리</h1><p class="lead">우리 아이의 일상을 기억하고, 성장을 이해하며,<br>부모에게 맞춤형 육아 방향을 제안하는 AI 육아 동반자</p>
 <form id="onb" novalidate>
 <div class="field"><span class="lab">저는 아이의</span><div class="chips" data-chips="pn"><button type="button" class="chip" data-v="엄마" aria-pressed="true">엄마</button><button type="button" class="chip" data-v="아빠" aria-pressed="false">아빠</button></div></div>
 ${kidFields({})}
@@ -1958,6 +2047,7 @@ async function panelSave() {
   const pe = $('#rpanel'); const P = S.panel; if (!pe || !P) return;
   const k = P.k, it = ITEMS[k]; const f = readFields(pe, k);
   if (it.f === 'text' && !f.note && P.photo) f.miss = null;
+  if (k === 'memo') { const sc = pe.querySelector('#f-share'); if (sc && sc.checked) f.v.share = true; }
   if (f.miss) return formErr(pe, f.miss);
   let t = Date.now();
   if (P.when === 'set') { t = readDT(pe); if (t == null) return formErr(pe, '시각을 확인해 주세요.'); if (t > Date.now() + 60000) return formErr(pe, '지금보다 뒤의 시각은 기록할 수 없어요.'); }
@@ -2002,10 +2092,10 @@ async function talkSend() {
   } finally { btn.disabled = false; }
   if (!parsed.recs.length) {
     if (parsed.question) { ta.value = ''; autoGrow(ta); go('tori'); ask(parsed.question); return; }
-    return toast('기록할 내용을 찾지 못했어요. 항목 버튼으로 남겨 주세요.');
+    parsed = { ...parsed, recs: [{ k: /울었|울고|징징|떼를|떼써|짜증|칭얼|화를|삐졌|토라/.test(text) ? 'emotion' : 'memo', t: Date.now(), v: {}, note: text.slice(0, 500) }] };
   }
   const cw = canWrite(S.cid); if (!cw.ok) return toast(cw.why);
-  confirmSheet(parsed, text, () => { ta.value = ''; autoGrow(ta); });
+  confirmSheet(parsed, text, () => { ta.value = ''; autoGrow(ta); setFu(S.cid, { done: true }); });
 }
 function draftValHtml(d) {
   const it = ITEMS[d.k]; const v = d.v || {};
@@ -2020,7 +2110,7 @@ function confirmSheet(parsed, text, onDone) {
     return `<div class="recrow" data-i="${i}"><div class="hd"><span class="ic g-${it.g}">${icon(it.ic)}</span><b>${esc(it.n)}${d.cn ? ` <span class="muted small">${d.ci}/${d.cn}</span>` : ''}</b><button type="button" class="iconbtn" data-act="draft-del" data-i="${i}" aria-label="이 기록 빼기">${icon('x')}</button></div>
 ${anyKid ? `<div class="row" style="margin-bottom:8px"><select data-f="cid" aria-label="누구의 기록인지">${kids().map(c => `<option value="${esc(c.id)}" ${(d.cid || S.cid) === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>` : ''}<div class="row" style="flex-wrap:nowrap"><select data-f="day" aria-label="날짜" style="flex:0 0 84px;width:auto"><option value="0" ${yest ? '' : 'selected'}>오늘</option><option value="-1" ${yest ? 'selected' : ''}>어제</option></select><input type="time" data-f="time" aria-label="시각" value="${d.t ? hm(d.t) : ''}" class="${d.t || d.tu ? '' : 'need'}"${d.tu ? ' disabled' : ''} style="flex:1;width:auto;min-width:0"><button type="button" class="chip" data-act="draft-now">지금</button></div>
 ${draftHint(d, S.cid)}
-${draftValHtml(d)}${d.note ? `<p class="small" style="margin:6px 0 0">메모: ${esc(d.note)}</p>` : ''}</div>`;
+${draftValHtml(d)}${d.note ? `<p class="small" style="margin:6px 0 0">메모: ${esc(d.note)}</p>` : ''}${d.k === 'memo' ? '<label class="tuchk" style="margin-top:8px"><input type="checkbox" data-f="share"> 돌봄 선생님과도 나누기</label><p class="hint" style="margin:2px 0 0">자유 메모는 부모님만 봐요. 나누고 싶을 때만 골라 주세요.</p>' : ''}</div>`;
   }).join('');
   const sh = openSheet(`<h2>${icon('sparkles')}토리가 이렇게 이해했어요</h2>${al.length ? `<div class="col" style="margin-bottom:12px">${al.map(alertHtml).join('')}</div>` : ''}<p class="muted small" style="margin:0 0 10px">“${esc(text)}”</p>${anyKid ? '<div class="watch" style="margin-bottom:12px">말에 다른 아이 이름이 있어서 아이별로 나눠 두었어요. 맞는지 확인해 주세요.</div>' : ''}${rows}
 ${parsed.question ? `<div class="watch" style="margin-bottom:12px">질문은 저장한 뒤 토리에게 물어볼게요: “${esc(parsed.question)}”</div>` : ''}
@@ -2038,7 +2128,7 @@ async function draftSave() {
     if (!/^\d{1,2}:\d{2}/.test(tm.value)) { tm.classList.add('need'); bad = true; continue; }
     const [h, m] = tm.value.split(':').map(Number); const base = new Date(keyToDate(todayKey()).getTime() + off * DAY + 3600000); base.setHours(h, m, 0, 0); const t = base.getTime();
     if (t > Date.now() + 60000) { tm.classList.add('need'); bad = true; continue; }
-    const v = { ...d.v };
+    const v = { ...d.v }; const shr = row.querySelector('[data-f="share"]'); if (shr && shr.checked) v.share = true;
     const ml = row.querySelector('[data-f="ml"]'); if (ml) { v.ml = ml.value === '' ? null : Number(ml.value); if (it.req && !(v.ml > 0)) { ml.classList.add('need'); bad = true; continue; } }
     const c = row.querySelector('[data-f="c"]'); if (c) { v.c = c.value === '' ? null : Number(c.value); v.site = row.querySelector('[data-f="site"]').value; if (v.c == null || v.c < 34 || v.c > 43) { c.classList.add('need'); bad = true; continue; } }
     addTodo(todo, kk, rcid, t, v, d.note || '');
@@ -2156,7 +2246,7 @@ async function exportData(kind) {
     data = '﻿' + rows.map(r => r.map(csvCell).join(',')).join('\r\n'); filename = `toriya_records_${todayKey()}.csv`;
   } else {
     data = JSON.stringify({
-      app: '토리야', version: 1, exportedAt: new Date().toISOString(), parentName: parentName(),
+      app: '토리', version: 1, exportedAt: new Date().toISOString(), parentName: parentName(),
       children: ks.map(c => ({ id: c.id, name: c.name, birth: c.birth, sex: c.sex || null, feeding: c.feeding || null, items: c.items || [], profile: c.profile || {} })),
       records: ks.flatMap(c => recordsOf(c.id).map(r => ({ child: c.name, id: r.id, time: new Date(r.t).toISOString(), k: r.k, item: ITEMS[r.k] ? ITEMS[r.k].n : r.k, v: r.v || {}, note: r.note || '', by: (r.by && r.by.name) || '' }))),
       tori: ks.flatMap(c => toriList(c.id).map(e => ({ child: c.name, date: e.d, kind: e.kind, text: e.text || '', mission: e.mission || '', feedback: e.fb || null, question: e.q || '' }))),
@@ -2293,6 +2383,8 @@ async function act(a, b) {
     case 'backup-apply': if (sh && sh._backup) backupApply(sh._backup); break;
     case 'tori-jump': { const t = $('[data-sec="tori"]'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); break; }
     case 'trial-more': S.trialMore = true; renderBanners(); break;
+    case 'fu-later': setFu(S.cid, { later: true }); refresh(); break;
+    case 'fu-answer': { const v = $('#vhero'); if (v) v.scrollIntoView({ behavior: 'smooth', block: 'start' }); const ta = $('#talk'); if (ta) micClick({ dataset: { for: 'talk' } }); break; }
     case 'voice-open': { const vb = $('#vbox'); if (!vb) break; vb.hidden = false; b.hidden = true; micClick({ dataset: { for: 'talk' } }); break; }
     case 'kid-new': if (parentOnly()) kidSheet(false); break;
     case 'kid-edit': if (parentOnly()) kidSheet(true, S.view === 'tori'); break;
@@ -2389,18 +2481,18 @@ function setupPwa() {
   }
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); S.installEvt = e; renderBanners(); });
-  window.addEventListener('appinstalled', () => { S.installEvt = null; renderBanners(); toast('토리야를 설치했어요. 홈 화면 아이콘으로 열어 주세요.'); });
+  window.addEventListener('appinstalled', () => { S.installEvt = null; renderBanners(); toast('토리를 설치했어요. 홈 화면 아이콘으로 열어 주세요.'); });
 }
 async function backupSave() {
   const photos = {};
   for (const k of Object.keys(localStorage)) if (k.startsWith('momoluna.photo.')) { const v = LS.get(k, null); if (typeof v === 'string' && PHOTO_RE.test(v)) photos[k.slice(15)] = v; }
-  const data = JSON.stringify({ app: '토리야', kind: 'backup', version: 1, at: new Date().toISOString(), data: Store.data, photos });
+  const data = JSON.stringify({ app: '토리', kind: 'backup', version: 1, at: new Date().toISOString(), data: Store.data, photos });
   try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' })); a.download = `toriya_backup_${todayKey()}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('백업 파일을 받았어요. 안전한 곳에 보관해 주세요.'); }
   catch (e) { toast('백업 파일을 만들지 못했어요.'); }
 }
 async function backupLoad(file) {
   let j; try { j = JSON.parse(await file.text()); } catch (e) { return toast('백업 파일을 읽지 못했어요.'); }
-  if (!j || j.app !== '토리야' || j.kind !== 'backup' || !j.data || typeof j.data.children !== 'object') return toast('토리야 백업 파일이 아니에요.');
+  if (!j || !['토리', '토리야'].includes(j.app) || j.kind !== 'backup' || !j.data || typeof j.data.children !== 'object') return toast('토리 백업 파일이 아니에요.');
   const n = Object.values(j.data.children || {}).filter(c => c && c.name && !c.del).length;
   const sh = openSheet(`<h2>${icon('alert')}백업 불러오기</h2><p>${esc(String(j.at || '').slice(0, 10))}에 만든 백업이에요 (아이 ${n}명).</p><p class="needtxt">지금 이 휴대폰에 있는 기록은 백업 내용으로 바뀌어요. 지금 기록이 필요하면 먼저 '백업 받기'를 해 두세요.</p><div class="sheetfoot"><button class="btn" data-act="close">취소</button><button class="btn primary" data-act="backup-apply">불러오기</button></div>`);
   sh._backup = j;
@@ -2415,7 +2507,7 @@ function backupApply(j) {
 function boot() {
   setupPwa();
   document.body.classList.add('nodict');
-  $('#app').innerHTML = `<header class="top"><div class="toprow"><div class="logo"><img src="${FACE}" alt="">토리야${TRIAL ? '<span class="trialtag">시험판</span>' : ''}</div>${TRIAL ? '' : '<claude-share></claude-share>'}<button class="iconbtn" data-act="settings" aria-label="설정">${icon('settings')}</button></div><div class="kids" id="kids"></div></header><div id="banners"></div><main id="main"></main>`;
+  $('#app').innerHTML = `<header class="top"><div class="toprow"><div class="logo"><img src="${FACE}" alt="">토리${TRIAL ? '<span class="trialtag">시험판</span>' : ''}</div>${TRIAL ? '' : '<claude-share></claude-share>'}<button class="iconbtn" data-act="settings" aria-label="설정">${icon('settings')}</button></div><div class="kids" id="kids"></div></header><div id="banners"></div><main id="main"></main>`;
   Store.onChange = () => refresh();
   render();
   Store.init();
@@ -2494,7 +2586,7 @@ function hoRange(kind, m) {
 function hoSleep(cid, a, b) { const { out, ongoing } = sleepSessions(cid); let m = 0; for (const [s, e] of ongoing ? out.concat([[ongoing, Math.min(Date.now(), b)]]) : out) { const x = Math.max(s, a), y = Math.min(e, b); if (y > x) m += (y - x) / 60000; } return m; }
 function hoText(cid, a, b, o) {
   const c = Store.data.children[cid]; if (!c) return ''; const m = me(); const all = recordsOf(cid);
-  const health = o.health !== false; const keep = r => health || !HO_HEALTH.includes(r.k);
+  const health = o.health !== false; const keep = r => !isPrivRec(r) && (health || !HO_HEALTH.includes(r.k));
   const rs = all.filter(r => r.t >= a && r.t <= b && keep(r)).slice().reverse();
   const at = t => (t < a || dkey(t) !== dkey(b) ? dLabel(dkey(t)) + ' ' : '') + hoT(t);
   const tw = r => r.v && r.v.tu ? '시간 모름' : at(r.t);
@@ -2504,7 +2596,7 @@ function hoText(cid, a, b, o) {
   const line = r => ['med', 'supp'].includes(r.k) ? `- ${tw(r)} ${medTxt(r)}` : `- ${tw(r)} ${hoN(r.k)}${ds(r)}`;
   const sender = m.role === 'partner' ? `${m.name}${m.p.role ? ' (' + m.p.role + ')' : ''}` : m.name;
   const nick = (o.nick || '').trim() || c.name;
-  const L = [`[토리야 인수인계] ${nick} · ${ageOf(c.birth).label}`, `${hoD(a)} ${hoT(a)} ~ ${dkey(a) === dkey(b) ? '' : hoD(b) + ' '}${hoT(b)}`, `보낸 사람: ${sender}`];
+  const L = [`[토리 인수인계] ${nick} · ${ageOf(c.birth).label}`, `${hoD(a)} ${hoT(a)} ~ ${dkey(a) === dkey(b) ? '' : hoD(b) + ' '}${hoT(b)}`, `보낸 사람: ${sender}`];
   // 1. 전할 말
   if (o.memo) L.push('', '[전할 말]', o.memo);
   // 2. 건강·특이사항
@@ -2537,7 +2629,7 @@ function hoText(cid, a, b, o) {
     if (rs.length > cap) L.push(`(앞의 ${rs.length - cap}건은 앱에서 볼 수 있어요)`);
     for (const r of ls) L.push(line(r) + (r.by && r.by.name && r.by.name !== m.name ? ' (' + r.by.name + ')' : ''));
   }
-  L.push('', '오늘도 함께한 소중한 돌봄, 토리야가 정리했어요. 🌱');
+  L.push('', '오늘도 함께한 소중한 돌봄, 토리가 정리했어요. 🌱');
   return L.join('\n');
 }
 function handoverSheet(o = {}) {
