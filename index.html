@@ -426,7 +426,7 @@ function desc(r) {
 const COLS = ['children', 'partners', 'days', 'tori', 'meta'];
 const TRIAL = true;
 const PWA = true; // 휴대폰 설치용(PWA)으로 묶을 때 build.cjs가 true로 바꿔요.
-const APP_VER = '2026.12.15-5'; // 고칠 때마다 올리기 (pwa/sw.js의 VERSION도 같이)
+const APP_VER = '2026.12.15-6'; // 고칠 때마다 올리기 (pwa/sw.js의 VERSION도 같이)
 const NOLOGIN = true; // 로그인 없는 시험판으로 묶을 때 build.cjs가 true로 바꿔요. 기록은 이 기기(브라우저)에만 저장해요. // 시험판으로 묶을 때 build.cjs가 true로 바꿔요. 시험판은 기록을 계정마다 따로 저장해요.
 const Store = {
   mode: 'loading', db: null, slow: false, ver: 0, uid: null, noId: false, canWrite: null,
@@ -725,7 +725,7 @@ const AI = {
     }
     if (!this.dict) this.dict = webSpeech();
     this.ready = true;
-    if (this.dict) setupDictation();
+    if (this.dict) setupDictation(); else document.body.classList.remove('nodict');
     refresh();
   }
 };
@@ -741,10 +741,11 @@ function webSpeech() {
       return new Promise((resolve, reject) => {
         let started = false;
         try { rec = new SR(); } catch (e) { reject({ code: 'unavailable' }); return; }
-        rec.lang = 'ko-KR'; rec.interimResults = true; rec.continuous = true;
-        rec.onstart = () => { started = true; cb.s && cb.s({ state: 'listening' }); resolve(); };
+        rec.lang = 'ko-KR'; rec.interimResults = true; rec.continuous = !isIOS();
+        const to = setTimeout(() => { if (!started) { try { rec.abort(); } catch (e) { } reject({ code: 'unavailable' }); } }, 7000);
+        rec.onstart = () => { started = true; clearTimeout(to); cb.s && cb.s({ state: 'listening' }); resolve(); };
         rec.onresult = e => { let fin = '', mid = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) fin += r[0].transcript; else mid += r[0].transcript; } if (fin && cb.f) cb.f({ text: fin.trim() }); if (cb.p) cb.p({ text: mid.trim() }); };
-        rec.onerror = e => { const code = e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'not_granted' : e.error === 'no-speech' || e.error === 'aborted' ? 'dismissed' : 'unavailable'; if (!started) reject({ code }); else if (code === 'not_granted') reject({ code }); };
+        rec.onerror = e => { const code = e.error === 'not-allowed' ? 'not_granted' : e.error === 'no-speech' || e.error === 'aborted' ? 'dismissed' : 'unavailable'; if (!started) { clearTimeout(to); reject({ code }); } };
         rec.onend = () => { cb.s && cb.s({ state: 'idle' }); };
         try { rec.start(); } catch (e) { reject({ code: 'unavailable' }); }
       });
@@ -1833,11 +1834,27 @@ function setupDictation() {
   d.onState(({ state }) => { listening = state === 'listening'; dictStatus(state); $$('.mic').forEach(b => { const on = listening && dictTarget && b.dataset.for === dictTarget.id; b.classList.toggle('on', !!on); b.setAttribute('aria-label', on ? '말하기 멈추기' : '말로 입력'); }); });
 }
 function micClick(b) {
-  const d = AI.dict; if (!d) return;
+  const ta = document.getElementById(b.dataset.for); if (!ta) return;
+  const d = AI.dict;
+  if (!d) return kbdDictate(ta);
   if (listening) { d.stop().catch(() => { }); return; }
-  const ta = document.getElementById(b.dataset.for); if (!ta) return; dictTarget = ta; dictBase = ta.value;
+  dictTarget = ta; dictBase = ta.value;
   let p; try { p = d.start(); } catch (e) { p = Promise.reject(e); }
-  Promise.resolve(p).catch(e => { if (e && e.code === 'not_granted') { AI.dict = null; document.body.classList.add('nodict'); toast('마이크 사용이 허용되지 않았어요. 글로 적어 주세요.'); } else if (e && e.code !== 'dismissed') toast('말로 입력을 시작하지 못했어요. 글로 적어 주세요.'); });
+  Promise.resolve(p).catch(e => {
+    if (e && e.code === 'dismissed') return;
+    AI.dict = null; listening = false;
+    kbdDictate(ta, e && e.code === 'not_granted' ? 'deny' : 'na');
+  });
+}
+/* 앱 마이크를 쓸 수 없을 때(아이폰 홈 화면 앱 등): 글칸을 열고 휴대폰 자판의 받아쓰기(🎤)로 안내 */
+function kbdDictate(ta, why) {
+  dictTarget = ta;
+  try { ta.focus(); } catch (e) { }
+  const where = isIOS() ? '자판 아래쪽 🎤' : '자판의 🎤(음성 입력)';
+  const pre = why === 'deny' ? '마이크 권한이 꺼져 있어서 휴대폰 자판으로 받아 적을게요. ' : why === 'na' ? '이 화면에서는 앱 마이크를 쓸 수 없어서 휴대폰 자판으로 받아 적을게요. ' : '';
+  const msg = pre + `글칸을 누른 뒤 ${where} 버튼을 눌러 말해 주세요.`;
+  $$('.dstat').forEach(p => { p.hidden = true; });
+  const p = $(`[data-dstat="${ta.id}"]`); if (p) { p.textContent = '🎙 ' + msg; p.hidden = false; } else toast(msg);
 }
 function dictStatus(state) {
   $$('.dstat').forEach(p => { p.hidden = true; });
@@ -1871,7 +1888,7 @@ async function act(a, b) {
     case 'backup-apply': if (sh && sh._backup) backupApply(sh._backup); break;
     case 'tori-jump': { const t = $('[data-sec="tori"]'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); break; }
     case 'trial-more': S.trialMore = true; renderBanners(); break;
-    case 'voice-open': { const vb = $('#vbox'); if (!vb) break; vb.hidden = false; b.hidden = true; if (AI.dict) micClick({ dataset: { for: 'talk' } }); else { const ta = $('#talk'); if (ta) ta.focus(); } break; }
+    case 'voice-open': { const vb = $('#vbox'); if (!vb) break; vb.hidden = false; b.hidden = true; micClick({ dataset: { for: 'talk' } }); break; }
     case 'kid-new': if (parentOnly()) kidSheet(false); break;
     case 'kid-edit': if (parentOnly()) kidSheet(true, S.view === 'tori'); break;
     case 'settings': settingsSheet(); break;
@@ -1957,7 +1974,7 @@ function setupPwa() {
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (!hadCtrl || swapped) return; swapped = true;
       const ae = document.activeElement;
-      const busy = sheetEl || S.panel || (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName));
+      const busy = listening || sheetEl || S.panel || (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName));
       if (!busy) location.reload(); else toast('새 버전이 준비됐어요. 앱을 닫았다가 다시 열면 바뀌어요.');
     });
   }
