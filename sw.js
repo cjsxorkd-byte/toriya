@@ -1,6 +1,6 @@
 /* 토리야 PWA 서비스 워커: 화면 파일을 보관해 인터넷 없이도 열리게 해요. 기록은 휴대폰 저장소(localStorage)에 있어서 여기서 다루지 않아요. */
 /* 앱을 고칠 때마다 VERSION을 올려요(앱 안의 APP_VER와 같이). 그래야 설치한 휴대폰이 새 화면을 받아요. */
-const VERSION = 'toriya-v4';
+const VERSION = 'toriya-v5';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => {
   // 브라우저 보관본(최대 10분)을 건너뛰고 서버에서 새로 받아 보관

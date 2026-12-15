@@ -301,6 +301,10 @@ label.btn{cursor:pointer}
 .bday:disabled{opacity:.3}
 .bsum{margin:8px 0 0;font-size:15px;font-weight:700;color:var(--ink)}
 
+.sheettop{position:sticky;top:0;margin:-8px -18px 4px;padding:8px 18px 0;background:var(--surface);z-index:3;min-height:42px;touch-action:none}
+.sheettop .grab{margin:4px auto 8px;width:44px}
+.sheetx{position:absolute;right:8px;top:4px}
+
 </style>
 </head>
 <body>
@@ -422,7 +426,7 @@ function desc(r) {
 const COLS = ['children', 'partners', 'days', 'tori', 'meta'];
 const TRIAL = true;
 const PWA = true; // 휴대폰 설치용(PWA)으로 묶을 때 build.cjs가 true로 바꿔요.
-const APP_VER = '2026.12.15-4'; // 고칠 때마다 올리기 (pwa/sw.js의 VERSION도 같이)
+const APP_VER = '2026.12.15-5'; // 고칠 때마다 올리기 (pwa/sw.js의 VERSION도 같이)
 const NOLOGIN = true; // 로그인 없는 시험판으로 묶을 때 build.cjs가 true로 바꿔요. 기록은 이 기기(브라우저)에만 저장해요. // 시험판으로 묶을 때 build.cjs가 true로 바꿔요. 시험판은 기록을 계정마다 따로 저장해요.
 const Store = {
   mode: 'loading', db: null, slow: false, ver: 0, uid: null, noId: false, canWrite: null,
@@ -1319,14 +1323,62 @@ ${[['likes', '좋아하는 것 (음식·놀이)', '예: 바나나, 블록 놀이
 /* ===== 시트·알림 ===== */
 let sheetEl = null, toastT = 0;
 function openSheet(html) {
-  closeSheet();
+  closeSheet(true);
   const scrim = document.createElement('div'); scrim.className = 'scrim';
-  scrim.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div>`;
+  scrim.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><div class="sheettop"><div class="grab" aria-hidden="true"></div><button type="button" class="iconbtn sm sheetx" data-act="close" aria-label="닫기">${icon('x')}</button></div>${html}</div>`;
   scrim.addEventListener('click', e => { if (e.target === scrim) closeSheet(); });
   $('#overlay').appendChild(scrim); sheetEl = scrim.firstElementChild; sheetEl._ctx = {};
+  sheetSwipe(sheetEl); sheetHistPush();
   return sheetEl;
 }
-function closeSheet() { const s = $('#overlay .scrim'); if (s) s.remove(); sheetEl = null; }
+function closeSheet(keepHist) { const s = $('#overlay .scrim'); if (s) s.remove(); sheetEl = null; if (keepHist !== true) sheetHistPop(); }
+/* 아래로 쓸어내려 닫기: 창이 맨 위까지 올라가 있을 때(또는 맨 위 손잡이를 잡았을 때) 아래로 끌면 닫혀요 */
+function sheetSwipe(sh) {
+  let y0 = null, dy = 0, t0 = 0, drag = false, top = false, lastY = 0, lastT = 0, vel = 0;
+  sh.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) { y0 = null; return; }
+    top = !!e.target.closest('.sheettop');
+    if (sh.scrollTop > 0 && !top) { y0 = null; return; }
+    y0 = e.touches[0].clientY; dy = 0; t0 = Date.now(); drag = false; lastY = y0; lastT = t0; vel = 0;
+  }, { passive: true });
+  sh.addEventListener('touchmove', e => {
+    if (y0 == null) return;
+    const cy = e.touches[0].clientY, now = Date.now(); if (now > lastT) vel = 0.5 * vel + 0.5 * ((cy - lastY) / (now - lastT)); lastY = cy; lastT = now;
+    dy = cy - y0;
+    if (!drag) {
+      if (dy > 10 && (top || sh.scrollTop <= 0)) drag = true;
+      else { if (dy < -6) y0 = null; return; }
+    }
+    if (e.cancelable) e.preventDefault();
+    sh.style.animation = 'none'; sh.style.transition = 'none';
+    sh.style.transform = `translateY(${Math.max(0, dy - 10)}px)`;
+  }, { passive: false });
+  const end = () => {
+    if (y0 == null) return; y0 = null; if (!drag) return; drag = false;
+    const fast = dy > 40 && (vel > 0.45 || Date.now() - t0 < 250);
+    sh.style.transition = 'transform .2s ease-out';
+    if (dy > 120 || fast) { sh.style.transform = 'translateY(110%)'; setTimeout(() => { if (sheetEl === sh) closeSheet(); }, 190); }
+    else sh.style.transform = '';
+  };
+  sh.addEventListener('touchend', end); sh.addEventListener('touchcancel', end);
+}
+/* 휴대폰 '뒤로'(안드로이드 뒤로 버튼·쓸어넘기기)로 창 닫기. Claude 화면 안(iframe)에서는 쓰지 않아요. */
+const HIST = (() => { try { return window.top === window; } catch (e) { return false; } })();
+let sheetHist = false, backPending = false, pushAfterBack = false;
+function sheetHistPush() {
+  if (!HIST || sheetHist) return;
+  if (backPending) { pushAfterBack = true; return; }
+  try { history.pushState({ toriSheet: 1 }, ''); sheetHist = true; } catch (e) { }
+}
+function sheetHistPop() {
+  if (!HIST || !sheetHist) return;
+  sheetHist = false; backPending = true;
+  try { history.back(); } catch (e) { backPending = false; }
+}
+window.addEventListener('popstate', () => {
+  if (backPending) { backPending = false; if (pushAfterBack) { pushAfterBack = false; if (sheetEl) sheetHistPush(); } return; }
+  if (sheetHist) { sheetHist = false; closeSheet(true); }
+});
 function toast(msg, undo) {
   const o = $('#toast'); clearTimeout(toastT); o.innerHTML = ''; o.className = 'toast' + (undo ? '' : ' noact');
   const sp = document.createElement('span'); sp.textContent = msg; o.appendChild(sp);
