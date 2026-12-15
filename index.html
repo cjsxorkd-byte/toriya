@@ -422,6 +422,7 @@ function desc(r) {
 const COLS = ['children', 'partners', 'days', 'tori', 'meta'];
 const TRIAL = true;
 const PWA = true; // 휴대폰 설치용(PWA)으로 묶을 때 build.cjs가 true로 바꿔요.
+const APP_VER = '2026.12.15-4'; // 고칠 때마다 올리기 (pwa/sw.js의 VERSION도 같이)
 const NOLOGIN = true; // 로그인 없는 시험판으로 묶을 때 build.cjs가 true로 바꿔요. 기록은 이 기기(브라우저)에만 저장해요. // 시험판으로 묶을 때 build.cjs가 true로 바꿔요. 시험판은 기록을 계정마다 따로 저장해요.
 const Store = {
   mode: 'loading', db: null, slow: false, ver: 0, uid: null, noId: false, canWrite: null,
@@ -1693,7 +1694,7 @@ ${Store.mode === 'local' && !window.claude ? `<h3>백업</h3><p class="muted sma
 <h3>기록 내보내기</h3><p class="muted small" style="margin:0 0 8px">모든 아이의 기록을 파일로 받아요. CSV는 엑셀에서 열 수 있어요.</p>
 <div class="row"><button class="btn" data-act="export" data-v="csv">${icon('download')}CSV</button><button class="btn" data-act="export" data-v="json">${icon('download')}JSON</button></div>
 <h3>저장 위치</h3><p class="muted small" style="margin:0">${NOLOGIN ? '로그인 없는 시험판이라 이 휴대폰(브라우저)에만 저장돼요. 다른 기기나 다른 사람과 공유되지 않고, 브라우저 데이터를 지우면 기록도 사라져요. 오래 남기려면 아래에서 내보내 두세요.' : Store.mode === 'db' ? (TRIAL ? 'Claude 저장소의 내 계정 공간에 저장돼요. 다른 테스터와 앱을 보낸 사람은 볼 수 없어요.' : 'Claude 저장소에 저장돼요. 이 앱을 공유받은 가족·선생님이 같은 기록을 함께 봐요.') : '시험용이라 이 기기에만 저장돼요.'} ${TRIAL ? '테스터용 시험판이에요.' : '지금은 가족 안에서 시험하는 시제품이에요.'}</p>
-<h3>안내</h3><p class="disc">${esc(DISCLAIMER)}</p><p class="disc">${esc(SOURCES)}</p>`);
+<h3>안내</h3><p class="disc">${esc(DISCLAIMER)}</p><p class="disc">${esc(SOURCES)}</p><p class="muted small" style="margin-top:12px">앱 버전 ${esc(APP_VER)}</p>`);
 }
 const csvCell = s => { s = String(s ?? ''); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 async function exportData(kind) {
@@ -1894,7 +1895,20 @@ document.addEventListener('input', e => { if (e.target.matches && e.target.match
 /* ===== 시작 ===== */
 function setupPwa() {
   if (!PWA) return;
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) navigator.serviceWorker.register('sw.js').catch(() => { });
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    const hadCtrl = !!navigator.serviceWorker.controller; let swapped = false;
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+      const check = () => reg.update().catch(() => { });
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+      setInterval(check, 30 * 60 * 1000);
+    }).catch(() => { });
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadCtrl || swapped) return; swapped = true;
+      const ae = document.activeElement;
+      const busy = sheetEl || S.panel || (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName));
+      if (!busy) location.reload(); else toast('새 버전이 준비됐어요. 앱을 닫았다가 다시 열면 바뀌어요.');
+    });
+  }
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); S.installEvt = e; renderBanners(); });
   window.addEventListener('appinstalled', () => { S.installEvt = null; renderBanners(); toast('토리야를 설치했어요. 홈 화면 아이콘으로 열어 주세요.'); });
