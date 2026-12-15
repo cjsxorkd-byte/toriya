@@ -921,9 +921,15 @@ const inKakao = () => /KAKAOTALK/i.test(navigator.userAgent);
 function installBanner() {
   if (isStandalone() || LS.get('momoluna.installHide', false)) return '';
   const close = `<button class="iconbtn sm" data-act="install-hide" aria-label="설치 안내 닫기">${icon('x')}</button>`;
-  if (inKakao()) return `<div class="banner install">${icon('download')}<span><b>카카오톡 안에서는 앱을 설치할 수 없어요.</b> ${isIOS() ? '오른쪽 아래 ⋯(더보기) → \'다른 브라우저로 열기\'를 눌러 사파리에서 열어 주세요.' : '아래 버튼을 눌러 크롬에서 열어 주세요.'}${isIOS() ? '' : '<br><button class="btn sm primary" data-act="open-external" style="margin-top:6px">크롬에서 열기</button>'}</span>${close}</div>`;
+  if (inKakao()) {
+    const ios = isIOS();
+    const how = ios
+      ? '아래 버튼으로 사파리에서 열어 주세요. 안 열리면 오른쪽 아래 공유 버튼 → \'Safari\'를 고르거나, 주소를 복사해 사파리 주소창에 붙여 넣어 주세요.'
+      : '아래 버튼을 눌러 크롬에서 열어 주세요. 안 열리면 주소를 복사해 크롬 주소창에 붙여 넣어 주세요.';
+    return `<div class="banner install">${icon('download')}<span><b>카카오톡 안에서는 앱을 설치할 수 없어요.</b> ${how}<br><span class="row" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn sm primary" data-act="open-external">${ios ? '사파리에서 열기' : '크롬에서 열기'}</button><button class="btn sm" data-act="copy-url">주소 복사</button></span></span>${close}</div>`;
+  }
   if (S.installEvt) return `<div class="banner install">${icon('download')}<span><b>토리야를 휴대폰에 설치해 보세요.</b> 홈 화면 아이콘으로 앱처럼 바로 열 수 있어요.<br><button class="btn sm primary" data-act="install" style="margin-top:6px">설치하기</button></span>${close}</div>`;
-  if (isIOS()) return `<div class="banner install">${icon('download')}<span><b>아이폰에 설치하기:</b> 사파리 아래쪽 공유 버튼(□↑) → '홈 화면에 추가'를 누르면 앱처럼 쓸 수 있어요.</span>${close}</div>`;
+  if (isIOS()) return `<div class="banner install">${icon('download')}<span><b>아이폰에 설치하기:</b> 사파리 아래 주소창 옆 ⋯ 버튼 → '공유' → 목록을 내려 '홈 화면에 추가' → '추가'를 눌러 주세요. 공유 버튼(□↑)이 바로 보이면 그 버튼을 눌러도 돼요. 아래 메뉴가 안 보이면 화면을 살짝 위로 올려 주세요.</span>${close}</div>`;
   return `<div class="banner install">${icon('download')}<span><b>휴대폰에 설치하기:</b> 크롬 오른쪽 위 ⋮ → '홈 화면에 추가' 또는 '앱 설치'를 눌러 주세요.</span>${close}</div>`;
 }
 function renderBanners() {
@@ -1774,6 +1780,7 @@ async function act(a, b) {
     case 'install': { const ev = S.installEvt; if (!ev) break; S.installEvt = null; ev.prompt(); try { await ev.userChoice; } catch (e) { } renderBanners(); break; }
     case 'install-hide': LS.set('momoluna.installHide', true); renderBanners(); break;
     case 'open-external': location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); break;
+    case 'copy-url': copyUrl(); break;
     case 'backup-save': backupSave(); break;
     case 'backup-apply': if (sh && sh._backup) backupApply(sh._backup); break;
     case 'tori-jump': { const t = $('[data-sec="tori"]'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); break; }
@@ -1890,6 +1897,16 @@ function boot() {
   setInterval(() => { if (!sheetEl && document.visibilityState === 'visible' && !document.activeElement.matches('textarea,input')) refresh(); }, 60000);
 }
 boot();
+
+async function copyUrl() {
+  const url = location.href.split('#')[0];
+  let ok = false;
+  try { await navigator.clipboard.writeText(url); ok = true; } catch (e) { }
+  if (!ok) {
+    try { const ta = document.createElement('textarea'); ta.value = url; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, url.length); ok = document.execCommand('copy'); ta.remove(); } catch (e) { }
+  }
+  toast(ok ? '주소를 복사했어요. 브라우저 주소창에 붙여 넣어 주세요.' : '복사가 안 됐어요. 주소: ' + url);
+}
 
 }
 </script>
