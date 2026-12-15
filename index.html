@@ -1,0 +1,1897 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>토리야</title>
+<meta name="claude:search" content="토리야 육아 기록 앱, AI 육아 멘토 토리, 수유 수면 배변 체온 기록, 돌봄 파트너 모닝 브리핑, 하루 리포트">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#F8F2EA">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="토리야">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#F8F2EA,#1C1713);--surface:light-dark(#FFFCF8,#28211B);--surface2:light-dark(#F4ECE2,#322921);
+--ink:light-dark(#4A3324,#F4EADF);--ink2:light-dark(#6A5242,#D2C1B0);--ink3:light-dark(#735D4C,#C4B19E);
+--line:light-dark(#E8DACB,#463A2F);--brand:light-dark(#7A4E33,#E8BE98);--brand-soft:light-dark(#F2E4D4,#3E3025);
+--sky:light-dark(#D9B99B,#8A6A50);--tile:light-dark(#F2E8DD,#352B23);--pick:light-dark(#DCE9D5,#2C3B2A);--pick-line:light-dark(#7FA572,#8FBF80);--sick:light-dark(#F8E0DC,#432A29);--voice:light-dark(#EFE1D1,#3A2E25);--coral:light-dark(#E9786B,#F39A8E);--coral-soft:light-dark(#FDE9E5,#3A2633);
+--ok:light-dark(#2E7D5B,#7FD1A8);--ok-soft:light-dark(#E2F3EA,#1D3A31);
+--warn:light-dark(#A14E00,#F7B267);--warn-soft:light-dark(#FFF1E3,#3D2A1A);
+--danger:light-dark(#B3261E,#FF8A80);--danger-soft:light-dark(#FDE4E2,#3F1E22);
+--r:18px;--r2:12px;--shadow:0 1px 2px light-dark(rgba(110,72,40,.07),rgba(0,0,0,.3)),0 4px 16px light-dark(rgba(110,72,40,.07),rgba(0,0,0,.25));
+--title:"Jua","Gowun Dodum",system-ui,sans-serif;--body:"Gowun Dodum",system-ui,-apple-system,"Malgun Gothic",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;word-break:keep-all;overflow-wrap:break-word;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+svg.i{width:22px;height:22px;flex:none}
+.app{max-width:460px;margin:0 auto;min-height:100vh;padding-bottom:92px;position:relative}
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);padding:10px 16px 8px}
+.toprow{display:flex;align-items:center;gap:8px}
+.logo{font-family:var(--title);font-size:22px;color:var(--ink);letter-spacing:.5px;display:flex;align-items:center;gap:6px;margin-right:auto}
+.logo img{width:34px;height:34px;border-radius:50%;object-fit:cover;background:var(--brand-soft)}
+.iconbtn{width:44px;height:44px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;color:var(--ink2)}
+.iconbtn:hover{background:var(--brand-soft)}
+.kids{display:flex;gap:8px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
+.kid{min-height:44px;padding:0 16px 0 6px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);display:flex;align-items:center;gap:8px;white-space:nowrap;font-weight:600}
+.kid .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-family:var(--title);font-size:15px;background:var(--brand-soft);color:var(--brand)}
+.kid[aria-pressed=true]{border-color:var(--brand);background:var(--brand);color:#fff}
+.kid[aria-pressed=true] .av{background:#fff;color:var(--brand)}
+.kid small{font-weight:400;opacity:.8;font-size:13px}
+.kid.add{padding:0 14px;color:var(--ink2);font-weight:400}
+.banner{margin:6px 16px 0;padding:10px 14px;border-radius:var(--r2);font-size:14px;display:flex;gap:8px;align-items:flex-start}
+.banner.info{background:var(--brand-soft);color:var(--ink)}
+.banner.warn{background:var(--warn-soft);color:var(--warn)}
+.banner.partner{background:var(--coral-soft);color:var(--ink)}
+main{padding:8px 16px 16px;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--surface);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+.card h2{font-family:var(--title);font-weight:400;font-size:19px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.card h2 .sub{margin-left:auto;font-family:var(--body);font-size:14px;color:var(--ink3)}
+.card h3{font-size:15px;margin:14px 0 6px;color:var(--ink2)}
+.muted{color:var(--ink3);font-size:14px}
+.small{font-size:13px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grow{flex:1}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:600}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.coral{background:var(--coral);border-color:var(--coral);color:#fff}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--brand)}
+.btn.danger{border-color:var(--danger);color:var(--danger);background:transparent}
+.btn.danger.solid{background:var(--danger);color:#fff}
+.btn.block{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{min-height:44px;padding:0 14px;font-size:15px}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);font-size:15px}
+.chip[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+/* tori */
+.tori{background:linear-gradient(160deg,light-dark(#FFFCF8,#2A221C) 0%,light-dark(#F6EADD,#2F251E) 100%)}
+.torihead{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.toriav{width:48px;height:48px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 30% 25%,#F7D2AE 0%,#E3A06F 40%,#A9603A 100%);box-shadow:0 2px 8px rgba(169,96,58,.3)}
+.toriav svg{width:26px;height:26px}
+.torihead .grow{min-width:0}
+.torihead b{font-family:var(--title);font-weight:400;font-size:19px;display:block}
+.torimsg{white-space:pre-wrap;line-height:1.65}
+.mission{margin-top:12px;padding:12px 14px;border-radius:var(--r2);background:var(--coral-soft)}
+.mission b{display:block;font-size:13px;color:var(--coral);margin-bottom:2px}
+.watch{margin-top:8px;padding:10px 14px;border-radius:var(--r2);background:var(--brand-soft);font-size:14px}
+.fb{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.fb .q{font-size:14px;color:var(--ink2)}
+.fbdone{margin-top:10px;font-size:14px;color:var(--ok);display:flex;gap:6px;align-items:center}
+/* quick grid */
+.qgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.qbtn{min-height:76px;border-radius:14px;border:0;background:var(--surface2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:14px;padding:6px 2px;color:var(--ink);text-align:center;line-height:1.25}
+.qbtn .ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center}
+.qbtn:hover{outline:2px solid var(--brand-soft)}
+.g-feed .ic,.ic.g-feed{background:light-dark(#FFE7DF,#43292a);color:light-dark(#C4553F,#FFB4A2)}
+.g-sleep .ic,.ic.g-sleep{background:light-dark(#E4E4FB,#2a2b52);color:light-dark(#5150B8,#B9B8FF)}
+.g-diaper .ic,.ic.g-diaper{background:light-dark(#FFF4D6,#3d3420);color:light-dark(#9A6B00,#F6D27A)}
+.g-health .ic,.ic.g-health{background:light-dark(#FDE4E2,#43222a);color:light-dark(#B3261E,#FF9E96)}
+.g-care .ic,.ic.g-care{background:light-dark(#DDF2F7,#1c3942);color:light-dark(#1D7A93,#8FD8EC)}
+.g-play .ic,.ic.g-play{background:light-dark(#E2F3EA,#1d3a31);color:light-dark(#2E7D5B,#8FDDB4)}
+.g-memo .ic,.ic.g-memo{background:light-dark(#ECEFF5,#2a3350);color:light-dark(#4A5B85,#C2CCE4)}
+/* talk */
+.talk{display:flex;gap:8px;align-items:flex-end}
+.talk textarea{flex:1;min-height:48px;max-height:140px;resize:none;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--surface2);font-size:16px}
+.mic{width:56px;height:56px;box-shadow:0 2px 8px rgba(233,120,107,.35);border-radius:50%;border:0;background:var(--coral);color:#fff;display:grid;place-items:center;flex:none}
+.mic.on{animation:pulse 1.2s infinite}
+.send{width:56px;height:56px;border-radius:50%;border:0;background:var(--brand);color:#fff;display:grid;place-items:center;flex:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(233,120,107,.5)}70%{box-shadow:0 0 0 12px rgba(233,120,107,0)}100%{box-shadow:0 0 0 0 rgba(233,120,107,0)}}
+.hint{font-size:14px;color:var(--ink3);margin-top:6px}
+/* summary */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.stat{background:var(--surface2);border-radius:14px;padding:12px}
+.stat .l{font-size:13px;color:var(--ink2);display:flex;align-items:center;gap:6px}
+.stat .l svg{width:16px;height:16px}
+.stat .v{font-family:var(--title);font-size:22px;margin-top:2px}
+.stat .v small{font-family:var(--body);font-size:13px;color:var(--ink3);margin-left:2px}
+.stat .ref{font-size:13px;color:var(--ink3);margin-top:2px}
+/* timeline */
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.tl li:last-child{border-bottom:0}
+.tl .t{width:52px;font-variant-numeric:tabular-nums;color:var(--ink2);font-size:14px;flex:none}
+.tl .ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:none}
+.tl .ic svg{width:20px;height:20px}
+.tl .what{flex:1;min-width:0}
+.tl .what b{font-weight:600}
+.tl .what .d{font-size:14px;color:var(--ink2);overflow-wrap:anywhere}
+.tl .by{font-size:13px;color:var(--ink3)}
+.tl button.rec{all:unset;display:flex;gap:12px;align-items:center;width:100%;cursor:pointer;min-height:44px}
+.tl button.rec:focus-visible{outline:2px solid var(--brand);border-radius:8px}
+.daysep{font-family:var(--title);font-size:16px;margin:16px 0 4px;color:var(--ink2)}
+.empty{text-align:center;padding:18px 8px;color:var(--ink3)}
+.empty img{width:130px;display:block;margin:0 auto 8px;border-radius:24px}
+/* nav */
+nav.bottom{position:fixed;bottom:0;left:0;right:0;z-index:30;background:var(--surface);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+nav.bottom .in{max-width:460px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav.bottom button{border:0;background:transparent;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;color:var(--ink2)}
+nav.bottom button[aria-current=page]{color:var(--brand);font-weight:700}
+nav.bottom button svg{width:24px;height:24px}
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(10,20,45,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--surface);width:100%;max-width:460px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:8px 18px calc(18px + env(safe-area-inset-bottom));animation:up .18s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 10px}
+.sheet h2{font-family:var(--title);font-weight:400;font-size:21px;margin:0 0 12px;display:flex;align-items:center;gap:10px}
+.sheet h2 .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field>label,.field>.lab{font-size:14px;color:var(--ink2);font-weight:600}
+input[type=text],input[type=number],input[type=date],input[type=time],select,textarea.in{min-height:48px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface2);font-size:16px;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--brand);outline-offset:0;border-color:var(--brand)}
+textarea.in{min-height:84px;resize:vertical}
+.need{border-color:var(--warn)!important;background:var(--warn-soft)!important}
+.needtxt{font-size:13px;color:var(--warn)}
+.timebig{font-family:var(--title);font-size:30px;text-align:center;margin:4px 0 8px}
+.when{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.when .btn{min-height:64px;font-size:17px;border-radius:16px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.unit{display:flex;align-items:center;gap:8px}.unit input{flex:1}.unit span{color:var(--ink2)}
+.sheetfoot{display:flex;gap:8px;margin-top:8px}
+.sheetfoot .btn{flex:1}
+/* toast */
+.toast{position:fixed;left:16px;right:16px;margin:0 auto;width:fit-content;bottom:88px;z-index:60;background:var(--ink);color:var(--bg);border-radius:999px;padding:6px 6px 6px 18px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow);max-width:calc(100% - 32px);font-size:15px}
+.toast button{min-height:44px;border-radius:999px;border:0;padding:0 14px;background:transparent;color:var(--bg);font-weight:700;text-decoration:underline}
+.toast.noact{padding:12px 18px}
+/* safety */
+.alert{border-radius:var(--r);padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
+.alert.l119{background:var(--danger);color:#fff}
+.alert.ler{background:var(--danger-soft);color:var(--danger);border:1.5px solid var(--danger)}
+.alert.lclinic{background:var(--warn-soft);color:var(--warn);border:1.5px solid var(--warn)}
+.alert .who{display:block;font-size:14px;font-weight:700;margin-bottom:2px;opacity:.9}
+.alert.lwatch{background:var(--warn-soft);color:var(--warn)}
+.alert b{display:block;font-size:17px;margin-bottom:2px}
+.alert .big{font-family:var(--title);font-size:26px}
+.alert p{margin:2px 0 0;font-size:14px;line-height:1.55}
+.disc{font-size:13.5px;color:var(--ink3);line-height:1.55}
+.disc b{color:var(--ink2)}
+/* chat */
+.chat{display:flex;flex-direction:column;gap:10px}
+.msg{max-width:86%;padding:10px 14px;border-radius:18px;white-space:pre-wrap;line-height:1.6;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:var(--brand);color:#fff;border-bottom-right-radius:6px}
+.msg.ai{align-self:flex-start;background:var(--surface);box-shadow:var(--shadow);border-bottom-left-radius:6px}
+.msg.ai.think{color:var(--ink3)}
+.suggest{display:flex;gap:8px;flex-wrap:wrap}
+.suggest button{min-height:44px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);padding:0 14px;font-size:14px;text-align:left}
+.chatbar{position:sticky;bottom:72px;background:var(--bg);padding:8px 0}
+/* seg */
+.seg{display:flex;background:var(--surface2);border-radius:999px;padding:4px;gap:4px}
+.seg button{flex:1;min-height:40px;border:0;border-radius:999px;background:transparent;font-weight:600;color:var(--ink2)}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--brand);box-shadow:var(--shadow)}
+/* partners */
+.plist{display:flex;flex-direction:column;gap:10px}
+.pitem{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;background:var(--surface2)}
+.pitem .av{width:44px;height:44px;border-radius:50%;background:var(--coral-soft);color:var(--coral);display:grid;place-items:center;font-family:var(--title);font-size:18px;flex:none}
+.badge{display:inline-flex;align-items:center;min-height:22px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:700}
+.badge.on{background:var(--ok-soft);color:var(--ok)}
+.badge.off{background:var(--surface);color:var(--ink3)}
+.brief li{margin:4px 0}
+/* bars */
+.bars{display:flex;align-items:flex-end;gap:6px;height:120px;padding-top:8px}
+.bars .b{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.bars .bar{width:100%;max-width:28px;border-radius:6px 6px 2px 2px;background:var(--sky);min-height:2px}
+.bars .bar.today{background:var(--brand)}
+.bars .n{font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.bars .d{font-size:12px;color:var(--ink3)}
+.itemsel{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.itemsel label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;border-radius:12px;background:var(--surface2);font-size:15px}
+.itemsel input{width:20px;height:20px;accent-color:var(--brand)}
+.hero{display:block;width:100%;max-width:240px;margin:4px auto 8px;border-radius:28px}
+.onb h1{font-family:var(--title);font-weight:400;font-size:28px;text-align:center;margin:4px 0}
+.onb p.lead{text-align:center;color:var(--ink2);margin:0 0 16px}
+.loading{padding:60px 20px;text-align:center;color:var(--ink3)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--ink2);font-weight:600}
+.copybox{width:100%;min-height:160px;font-family:ui-monospace,monospace;font-size:12px}
+claude-share{--claude-radius:999px}
+@media (max-width:370px){.qgrid{grid-template-columns:repeat(3,1fr)}}
+.h2act{margin-left:auto}
+.nodict .mic{display:none}
+.col{display:flex;flex-direction:column;gap:10px}
+.col:empty{display:none}
+.pts{margin:10px 0 0;padding-left:20px;color:var(--ink2);font-size:15px}
+.pts li{margin:3px 0}
+.status{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--ink2);margin-bottom:10px}
+.status span{display:inline-flex;align-items:center;gap:4px}
+.status svg{width:16px;height:16px}
+.recrow{background:var(--surface2);border-radius:14px;padding:12px;margin-bottom:10px}
+.recrow .hd{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.recrow .hd b{flex:1}
+.recrow .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center}
+.cat h3{margin:12px 0 6px}
+.reportbox{white-space:pre-wrap;line-height:1.7}
+.who .chip{display:inline-flex;align-items:center;gap:6px}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+[hidden]{display:none!important}
+details>summary{list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);margin:0 10px 0 4px;transition:transform .15s}
+details[open]>summary::before{transform:rotate(45deg)}
+
+.tori.compact .torihead{margin-bottom:0}
+.tori .btn.sm.primary{flex:none}
+.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.bgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.bgrid .stat .v{font-size:18px}
+.bars .bar.none{background:transparent;border:1.5px dashed var(--line);min-height:16px}
+.bars .n.none{color:var(--ink3);font-size:11px}
+.stat .v.none{font-family:var(--body);font-size:16px;color:var(--ink3)}
+.alertfoot{font-size:13.5px;color:var(--ink2);margin:10px 0 0}
+
+.trialtag{font-family:var(--body);font-size:12px;font-weight:700;color:var(--coral);background:var(--coral-soft);border-radius:999px;padding:3px 9px;margin-left:4px;letter-spacing:0}
+
+/* ===== 홈 간편 기록 (큰 메뉴 · 아래 기록 칸 · 토리야 음성) ===== */
+.qhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.qhead .qt{margin:0;font-size:20px}
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{min-height:94px;border-radius:18px;border:2px solid transparent;background:var(--tile);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:600;color:var(--ink);padding:8px 4px;line-height:1.25;text-align:center}
+.tile .em{font-size:32px;line-height:1}
+.tile.sick{background:var(--sick)}
+.tile[aria-pressed=true]{background:var(--pick);border-color:var(--pick-line)}
+.tile:disabled{opacity:.5}
+.tile:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.rpanel{margin-top:12px;padding:14px;border-radius:18px;background:var(--surface);border:1.5px solid var(--line);box-shadow:var(--shadow)}
+.rphead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.rphead b{font-size:18px}
+.chips.sub{margin-bottom:12px}
+.ptime{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.talk.mini textarea{min-height:64px;background:var(--surface2)}
+.talk.mini .mic{width:48px;height:48px}
+label.btn{cursor:pointer}
+.pthumb{position:relative;display:inline-block;margin:10px 0 6px}
+.pthumb img{display:block;max-width:180px;max-height:180px;border-radius:12px;border:1.5px solid var(--line)}
+.pthumb .iconbtn{position:absolute;top:4px;right:4px;width:40px;height:40px;background:rgba(0,0,0,.55);color:#fff}
+.tthumb{width:48px;height:48px;border-radius:10px;object-fit:cover;flex:none;margin-left:auto}
+.pphoto{display:block;max-width:100%;max-height:320px;border-radius:12px;margin:0 0 12px}
+.vcard{margin-top:14px;width:100%;display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;border:0;background:var(--voice);color:var(--ink);text-align:left}
+.vcard b{display:block;font-size:17px}
+.vcard small{display:block;color:var(--ink2);font-size:14px;line-height:1.4}
+.vmic{width:52px;height:52px;border-radius:50%;background:var(--coral);color:#fff;display:grid;place-items:center;flex:none;box-shadow:0 2px 8px rgba(233,120,107,.35)}
+.vbox{margin-top:14px}
+#rpanel,#vbox,.vcard{scroll-margin-top:132px}
+.itemsel label span{margin-right:4px}
+@media (max-width:340px){.tgrid{grid-template-columns:repeat(2,1fr)}}
+
+.tile.more{background:transparent;border:2px dashed var(--line);color:var(--ink2)}
+.morehead{margin:14px 0 8px;font-size:15px;color:var(--ink2)}
+.toriline{width:100%;display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 14px;border-radius:16px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);text-align:left;min-height:52px}
+.toriline .tl1{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toriav.sm{width:32px;height:32px}.toriav.sm svg{width:18px;height:18px}
+.dstat{margin:6px 0 0;font-size:14px;color:var(--ink2)}
+.banner.slim{align-items:center}.banner.slim .btn{margin-left:auto;flex:none}
+
+.banner.install{background:light-dark(#FFF4E6,#3A2E25);color:var(--ink);border:1.5px solid light-dark(#EBCFAE,#5A4636)}
+.banner.install span{flex:1}
+.iconbtn.sm{width:36px;height:36px;flex:none}
+
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<nav class="bottom" id="nav" hidden aria-label="메뉴"><div class="in"></div></nav>
+<div id="overlay"></div>
+<div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+<script>
+{
+/* ===== 기본 도구 ===== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ICONS = {"milk":"\u003cpath d=\"M8 2h8\"/>\u003cpath d=\"M9 2v2.789a4 4 0 0 1-.672 2.219l-.656.984A4 4 0 0 0 7 10.212V20a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9.789a4 4 0 0 0-.672-2.219l-.656-.984A4 4 0 0 1 15 4.788V2\"/>\u003cpath d=\"M7 15a6.472 6.472 0 0 1 5 0 6.47 6.47 0 0 0 5 0\"/>","baby":"\u003cpath d=\"M9 12h.01\"/>\u003cpath d=\"M15 12h.01\"/>\u003cpath d=\"M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5\"/>\u003cpath d=\"M19 6.3a9 9 0 0 1 1.8 3.9 2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1\"/>","utensils":"\u003cpath d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\"/>\u003cpath d=\"M7 2v20\"/>\u003cpath d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\"/>","cookie":"\u003cpath d=\"M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5\"/>\u003cpath d=\"M8.5 8.5v.01\"/>\u003cpath d=\"M16 15.5v.01\"/>\u003cpath d=\"M12 12v.01\"/>\u003cpath d=\"M11 17v.01\"/>\u003cpath d=\"M7 14v.01\"/>","moon":"\u003cpath d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\"/>","sun":"\u003cpath d=\"M12 2v8\"/>\u003cpath d=\"m4.93 10.93 1.41 1.41\"/>\u003cpath d=\"M2 18h2\"/>\u003cpath d=\"M20 18h2\"/>\u003cpath d=\"m19.07 10.93-1.41 1.41\"/>\u003cpath d=\"M22 22H2\"/>\u003cpath d=\"m8 6 4-4 4 4\"/>\u003cpath d=\"M16 18a4 4 0 0 0-8 0\"/>","droplet":"\u003cpath d=\"M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z\"/>","droplets":"\u003cpath d=\"M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z\"/>\u003cpath d=\"M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97\"/>","bath":"\u003cpath d=\"M10 4 8 6\"/>\u003cpath d=\"M17 19v2\"/>\u003cpath d=\"M2 12h20\"/>\u003cpath d=\"M7 19v2\"/>\u003cpath d=\"M9 5 7.621 3.621A2.121 2.121 0 0 0 4 5v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5\"/>","therm":"\u003cpath d=\"M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z\"/>","pill":"\u003cpath d=\"m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z\"/>\u003cpath d=\"m8.5 8.5 7 7\"/>","tablets":"\u003ccircle cx=\"7\" cy=\"7\" r=\"5\"/>\u003ccircle cx=\"17\" cy=\"17\" r=\"5\"/>\u003cpath d=\"M12 17h10\"/>\u003cpath d=\"m3.46 10.54 7.08-7.08\"/>","hospital":"\u003cpath d=\"M12 6v4\"/>\u003cpath d=\"M14 14h-4\"/>\u003cpath d=\"M14 18h-4\"/>\u003cpath d=\"M14 8h-4\"/>\u003cpath d=\"M18 12h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h2\"/>\u003cpath d=\"M18 22V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v18\"/>","ruler":"\u003cpath d=\"M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z\"/>\u003cpath d=\"m14.5 12.5 2-2\"/>\u003cpath d=\"m11.5 9.5 2-2\"/>\u003cpath d=\"m8.5 6.5 2-2\"/>\u003cpath d=\"m17.5 15.5 2-2\"/>","heart":"\u003cpath d=\"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z\"/>\u003cpath d=\"M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27\"/>","smile":"\u003ccircle cx=\"12\" cy=\"12\" r=\"10\"/>\u003cpath d=\"M8 14s1.5 2 4 2 4-2 4-2\"/>\u003cline x1=\"9\" x2=\"9.01\" y1=\"9\" y2=\"9\"/>\u003cline x1=\"15\" x2=\"15.01\" y1=\"9\" y2=\"9\"/>","blocks":"\u003crect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\"/>\u003cpath d=\"M10 21V8a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5a1 1 0 0 0-1-1H3\"/>","book":"\u003cpath d=\"M12 7v14\"/>\u003cpath d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"/>","school":"\u003cpath d=\"M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z\"/>\u003cpath d=\"M8 10h8\"/>\u003cpath d=\"M8 18h8\"/>\u003cpath d=\"M8 22v-6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6\"/>\u003cpath d=\"M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2\"/>","palette":"\u003ccircle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\"/>\u003ccircle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"currentColor\"/>\u003ccircle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>\u003ccircle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"currentColor\"/>\u003cpath d=\"M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z\"/>","gavel":"\u003cpath d=\"M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2\"/>\u003cpath d=\"M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2\"/>\u003cpath d=\"M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8\"/>\u003cpath d=\"M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15\"/>","memo":"\u003cpath d=\"M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4\"/>\u003cpath d=\"M2 6h4\"/>\u003cpath d=\"M2 10h4\"/>\u003cpath d=\"M2 14h4\"/>\u003cpath d=\"M2 18h4\"/>\u003cpath d=\"M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z\"/>","mic":"\u003cpath d=\"M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z\"/>\u003cpath d=\"M19 10v2a7 7 0 0 1-14 0v-2\"/>\u003cline x1=\"12\" x2=\"12\" y1=\"19\" y2=\"22\"/>","sparkles":"\u003cpath d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\"/>\u003cpath d=\"M20 3v4\"/>\u003cpath d=\"M22 5h-4\"/>\u003cpath d=\"M4 17v2\"/>\u003cpath d=\"M5 18H3\"/>","house":"\u003cpath d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/>\u003cpath d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>","list":"\u003crect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\"/>\u003cpath d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/>\u003cpath d=\"M12 11h4\"/>\u003cpath d=\"M12 16h4\"/>\u003cpath d=\"M8 11h.01\"/>\u003cpath d=\"M8 16h.01\"/>","care":"\u003cpath d=\"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z\"/>\u003cpath d=\"M12 5 9.04 7.96a2.17 2.17 0 0 0 0 3.08c.82.82 2.13.85 3 .07l2.07-1.9a2.82 2.82 0 0 1 3.79 0l2.96 2.66\"/>\u003cpath d=\"m18 15-2-2\"/>\u003cpath d=\"m15 18-2-2\"/>","chart":"\u003cpath d=\"M12 16v5\"/>\u003cpath d=\"M16 14v7\"/>\u003cpath d=\"M20 10v11\"/>\u003cpath d=\"m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15\"/>\u003cpath d=\"M4 18v3\"/>\u003cpath d=\"M8 14v7\"/>","settings":"\u003cpath d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\"/>\u003ccircle cx=\"12\" cy=\"12\" r=\"3\"/>","plus":"\u003cpath d=\"M5 12h14\"/>\u003cpath d=\"M12 5v14\"/>","down":"\u003cpath d=\"m6 9 6 6 6-6\"/>","left":"\u003cpath d=\"m15 18-6-6 6-6\"/>","right":"\u003cpath d=\"m9 18 6-6-6-6\"/>","x":"\u003cpath d=\"M18 6 6 18\"/>\u003cpath d=\"m6 6 12 12\"/>","undo":"\u003cpath d=\"M9 14 4 9l5-5\"/>\u003cpath d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/>","download":"\u003cpath d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/>\u003cpolyline points=\"7 10 12 15 17 10\"/>\u003cline x1=\"12\" x2=\"12\" y1=\"15\" y2=\"3\"/>","copy":"\u003crect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/>\u003cpath d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>","trash":"\u003cpath d=\"M3 6h18\"/>\u003cpath d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\"/>\u003cpath d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\"/>\u003cline x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\"/>\u003cline x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\"/>","pencil":"\u003cpath d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/>\u003cpath d=\"m15 5 4 4\"/>","user":"\u003ccircle cx=\"12\" cy=\"8\" r=\"5\"/>\u003cpath d=\"M20 21a8 8 0 0 0-16 0\"/>","users":"\u003cpath d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/>\u003ccircle cx=\"9\" cy=\"7\" r=\"4\"/>\u003cpath d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/>\u003cpath d=\"M16 3.13a4 4 0 0 1 0 7.75\"/>","clock":"\u003ccircle cx=\"12\" cy=\"12\" r=\"10\"/>\u003cpolyline points=\"12 6 12 12 16 14\"/>","send":"\u003cpath d=\"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z\"/>\u003cpath d=\"m21.854 2.147-10.94 10.939\"/>","stop":"\u003crect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/>","alert":"\u003cpath d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/>\u003cpath d=\"M12 9v4\"/>\u003cpath d=\"M12 17h.01\"/>","soup":"\u003cpath d=\"M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9Z\"/>\u003cpath d=\"M7 21h10\"/>\u003cpath d=\"M19.5 12 22 6\"/>\u003cpath d=\"M16.25 3c.27.1.8.53.75 1.36-.06.83-.93 1.2-1 2.02-.05.78.34 1.24.73 1.62\"/>\u003cpath d=\"M11.25 3c.27.1.8.53.74 1.36-.05.83-.93 1.2-.98 2.02-.06.78.33 1.24.72 1.62\"/>\u003cpath d=\"M6.25 3c.27.1.8.53.75 1.36-.06.83-.93 1.2-1 2.02-.05.78.34 1.24.74 1.62\"/>","activity":"\u003cpath d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\"/>","cal":"\u003cpath d=\"M8 2v4\"/>\u003cpath d=\"M16 2v4\"/>\u003crect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/>\u003cpath d=\"M3 10h18\"/>\u003cpath d=\"M8 14h.01\"/>\u003cpath d=\"M12 14h.01\"/>\u003cpath d=\"M16 14h.01\"/>\u003cpath d=\"M8 18h.01\"/>\u003cpath d=\"M12 18h.01\"/>\u003cpath d=\"M16 18h.01\"/>","steth":"\u003cpath d=\"M11 2v2\"/>\u003cpath d=\"M5 2v2\"/>\u003cpath d=\"M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1\"/>\u003cpath d=\"M8 15a6 6 0 0 0 12 0v-3\"/>\u003ccircle cx=\"20\" cy=\"10\" r=\"2\"/>","apple":"\u003cpath d=\"M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z\"/>\u003cpath d=\"M10 2c1 .5 2 2 2 5\"/>","tummy":"\u003cpath d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\"/>","pen":"\u003crect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\"/>\u003cpath d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5.5\"/>\u003cpath d=\"M4 13.5V6a2 2 0 0 1 2-2h2\"/>\u003cpath d=\"M13.378 15.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z\"/>"};
+const HERO = "data:image/webp;base64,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";
+const FACE = "data:image/webp;base64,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";
+const icon = (k, cls = 'i') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k] || ''}</svg>`;
+const pad = n => String(n).padStart(2, '0');
+const dkey = t => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const hm = t => { const d = new Date(t); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const todayKey = () => dkey(Date.now());
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const clone = o => JSON.parse(JSON.stringify(o ?? null));
+const DAY = 86400000;
+const WK = ['일', '월', '화', '수', '목', '금', '토'];
+const keyToDate = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (k, n) => dkey(keyToDate(k).getTime() + n * DAY + 3600000);
+const dLabel = k => { const t = todayKey(); if (k === t) return '오늘'; if (k === addDays(t, -1)) return '어제'; const d = keyToDate(k); return `${d.getMonth() + 1}월 ${d.getDate()}일 (${WK[d.getDay()]})`; };
+const durTxt = m => { m = Math.round(m); const h = Math.floor(m / 60), r = m % 60; return h ? (r ? `${h}시간 ${r}분` : `${h}시간`) : `${r}분`; };
+const agoTxt = t => { const m = Math.round((Date.now() - t) / 60000); if (m < 1) return '방금'; if (m < 60) return `${m}분 전`; return `${durTxt(m)} 전`; };
+function jo(w, a, b) { const c = String(w || '').trim().slice(-1).charCodeAt(0) - 0xAC00; if (c < 0 || c > 11171) return a + '(' + b + ')'; const j = c % 28; return j ? a : b; }
+function ro(w) { const c = String(w || '').trim().slice(-1).charCodeAt(0) - 0xAC00; if (c < 0 || c > 11171) return '(으)로'; const j = c % 28; return (j === 0 || j === 8) ? '로' : '으로'; }
+function ageOf(birth, at = Date.now()) {
+  if (!birth) return { days: 0, months: 0, label: '' };
+  const b = keyToDate(birth), n = new Date(at);
+  const days = Math.floor((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - b) / DAY);
+  let months = (n.getFullYear() - b.getFullYear()) * 12 + (n.getMonth() - b.getMonth()); if (n.getDate() < b.getDate()) months--;
+  let label;
+  if (days < 0) label = '출생 예정';
+  else if (days < 100) label = `생후 ${days + 1}일`;
+  else if (months < 24) label = `${months}개월`;
+  else label = `만 ${Math.floor(months / 12)}세 (${months}개월)`;
+  return { days, months: Math.max(0, months), label };
+}
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+};
+
+/* ===== 기록 항목 ===== */
+const GROUPS = { feed: '수유·식사', sleep: '수면', diaper: '배변', health: '건강', care: '생활', play: '놀이·감정', memo: '메모' };
+const ITEMS = {
+  breast: { n: '모유 수유', em: '🤱', ic: 'heart', g: 'feed', f: 'breast' },
+  formula: { n: '분유', em: '🍼', ic: 'milk', g: 'feed', f: 'amount', unit: 'ml', req: true },
+  pump: { n: '유축', em: '🥛', ic: 'droplets', g: 'feed', f: 'amount', unit: 'ml', req: true },
+  babyfood: { n: '이유식', em: '🥣', ic: 'soup', g: 'feed', f: 'food', photo: true },
+  meal: { n: '식사', em: '🍚', ic: 'utensils', g: 'feed', f: 'food', photo: true },
+  snack: { n: '간식', em: '🍪', ic: 'cookie', g: 'feed', f: 'food', photo: true },
+  water: { n: '물·우유', em: '💧', ic: 'droplet', g: 'feed', f: 'amount', unit: 'ml' },
+  sleep: { n: '잠들었어요', em: '🌙', ic: 'moon', g: 'sleep', quick: true },
+  wake: { n: '일어났어요', em: '☀️', ic: 'sun', g: 'sleep', quick: true },
+  pee: { n: '소변', em: '💦', ic: 'droplet', g: 'diaper', quick: true },
+  poo: { n: '대변', em: '💩', ic: 'tummy', g: 'diaper', f: 'poo' },
+  temp: { n: '체온', em: '🌡️', ic: 'therm', g: 'health', f: 'temp', req: true },
+  sick: { n: '아파요', em: '🤒', ic: 'alert', g: 'health', f: 'text', photo: true, ph: '어디가 어떻게 아픈지 적어 주세요. 예: 콧물이 나고 밤에 기침해요' },
+  med: { n: '약', em: '💊', ic: 'pill', g: 'health', f: 'med' },
+  supp: { n: '영양제', em: '🍊', ic: 'tablets', g: 'health', f: 'med' },
+  hospital: { n: '병원 방문', em: '🏥', ic: 'hospital', g: 'health', f: 'text' },
+  growth: { n: '키·몸무게', em: '📏', ic: 'ruler', g: 'health', f: 'growth' },
+  bath: { n: '목욕', em: '🛁', ic: 'bath', g: 'care', quick: true },
+  dropoff: { n: '등원', em: '🎒', ic: 'school', g: 'care', quick: true },
+  pickup: { n: '하원', em: '🏠', ic: 'house', g: 'care', quick: true },
+  academy: { n: '학원·활동', em: '🎨', ic: 'palette', g: 'care', f: 'text' },
+  study: { n: '학습', em: '🔢', ic: 'book', g: 'care', f: 'text', ph: '예: 숫자 1부터 10까지 세기, 한글 놀이' },
+  tummytime: { n: '터미타임', em: '🤸', ic: 'activity', g: 'play', f: 'minutes' },
+  play: { n: '놀이', em: '🧸', ic: 'blocks', g: 'play', f: 'text' },
+  book: { n: '책 읽기', em: '📚', ic: 'book', g: 'play', f: 'text' },
+  mood: { n: '기분', em: '😊', ic: 'smile', g: 'play', f: 'mood' },
+  emotion: { n: '감정·떼쓰기', em: '😢', ic: 'gavel', g: 'play', f: 'text' },
+  discipline: { n: '훈육', em: '💗', ic: 'heart', g: 'play', f: 'text', ph: '어떤 상황에서 아이에게 어떻게 이야기해 주었나요?' },
+  observe: { n: '부모 관찰', em: '👀', ic: 'pen', g: 'memo', f: 'text', photo: true },
+  memo: { n: '자유 메모', em: '📝', ic: 'memo', g: 'memo', f: 'text', photo: true }
+};
+const AMT = ['조금', '절반', '다 먹음', '더 먹음'];
+const POO = ['보통', '묽음', '단단함', '피가 보임', '색이 이상함'];
+const MOOD = ['좋음', '보통', '칭얼거림', '많이 울음'];
+const SITES = ['겨드랑이', '귀', '이마', '입', '항문'];
+const SIDES = ['왼쪽', '오른쪽', '양쪽'];
+const FEVER_TH = { '항문': 38.0, '귀': 37.8, '입': 37.8, '겨드랑이': 37.2, '이마': 38.0 };
+
+function defaultItems(birth, feeding) {
+  const m = ageOf(birth).months; let s;
+  const milk = feeding === 'breast' ? ['breast'] : feeding === 'formula' ? ['formula'] : ['breast', 'formula'];
+  if (m < 6) s = [...milk, 'sleep', 'wake', 'pee', 'poo', 'temp', 'sick', 'bath', 'med'];
+  else if (m < 12) s = ['babyfood', ...milk, 'sleep', 'wake', 'pee', 'poo', 'temp', 'sick', 'med'];
+  else if (m < 36) s = ['meal', 'snack', 'sleep', 'wake', 'pee', 'poo', 'mood', 'sick', 'med', 'play'];
+  else s = ['meal', 'snack', 'sleep', 'wake', 'mood', 'sick', 'med', 'play', 'discipline'];
+  return Object.keys(ITEMS).filter(k => s.includes(k));
+}
+function desc(r) {
+  const v = r.v || {}, it = ITEMS[r.k] || {}; const p = [];
+  switch (it.f) {
+    case 'breast': if (v.side) p.push(v.side); if (v.min) p.push(v.min + '분'); break;
+    case 'amount': if (v.ml != null && v.ml !== '') p.push(v.ml + 'ml'); break;
+    case 'food': if (v.amt) p.push(v.amt); if (v.food) p.push(v.food); break;
+    case 'poo': if (v.state) p.push(v.state); break;
+    case 'temp': if (v.c != null) p.push(Number(v.c).toFixed(1) + '℃'); if (v.site) p.push(v.site); break;
+    case 'med': if (v.name) p.push(v.name); if (v.dose) p.push(v.dose); break;
+    case 'growth': if (v.h) p.push('키 ' + v.h + 'cm'); if (v.w) p.push('몸무게 ' + v.w + 'kg'); if (v.head) p.push('머리둘레 ' + v.head + 'cm'); break;
+    case 'minutes': if (v.min) p.push(v.min + '분'); break;
+    case 'mood': if (v.m) p.push(v.m); break;
+  }
+  if (r.note) p.push(r.note);
+  if (v.photo) p.push('📷 사진');
+  return p.join(' · ');
+}
+
+/* ===== 저장소: Claude 저장소(db) 또는 이 기기(시험용) ===== */
+const COLS = ['children', 'partners', 'days', 'tori', 'meta'];
+const TRIAL = true;
+const PWA = true; // 휴대폰 설치용(PWA)으로 묶을 때 build.cjs가 true로 바꿔요.
+const NOLOGIN = true; // 로그인 없는 시험판으로 묶을 때 build.cjs가 true로 바꿔요. 기록은 이 기기(브라우저)에만 저장해요. // 시험판으로 묶을 때 build.cjs가 true로 바꿔요. 시험판은 기록을 계정마다 따로 저장해요.
+const Store = {
+  mode: 'loading', db: null, slow: false, ver: 0, uid: null, noId: false, canWrite: null,
+  data: { children: {}, partners: {}, days: {}, tori: {}, meta: {} },
+  loaded: { children: false, partners: false, days: false, tori: false, meta: false },
+  err: {}, chains: {}, onChange: null,
+  emit() { this.ver++; this.onChange && this.onChange(); },
+  async init() {
+    let db = null;
+    const c = window.claude;
+    if (c && typeof c.use === 'function' && !NOLOGIN) {
+      const timer = setTimeout(() => { this.slow = true; this.emit(); }, 10000);
+      try { db = await c.use('db'); } catch (e) { db = null; }
+      clearTimeout(timer);
+      if (db) {
+        let u = null; try { u = await c.use('user'); } catch (e) { u = null; }
+        if (u && typeof u.can === 'function') { try { this.canWrite = await u.can('data.write'); } catch (e) { this.canWrite = null; } }
+        if (TRIAL) { try { this.uid = u ? await u.id() : null; } catch (e) { this.uid = null; } if (!this.uid) { db = null; this.noId = true; } }
+      }
+    }
+    if (db) { this.mode = 'db'; this.db = db; this.subscribe(); }
+    else { this.mode = 'local'; this.loadLocal(); }
+    this.emit();
+  },
+  col(name) { return this.uid ? this.db.doc('data/users/' + this.uid + '/space').collection(name) : this.db.collection(name); },
+  subscribe() {
+    const qs = {
+      children: this.col('children'), partners: this.col('partners'), meta: this.col('meta'),
+      days: this.col('days').orderBy('d', 'desc').limit(600),
+      tori: this.col('tori').orderBy('d', 'desc').limit(300)
+    };
+    this.slow = false;
+    const timer = setTimeout(() => { if (COLS.some(k => !this.loaded[k])) { this.slow = true; this.emit(); } }, 10000);
+    for (const [name, q] of Object.entries(qs)) {
+      q.onSnapshot(snap => {
+        const o = {}; for (const d of snap.docs) o[d.id] = d.data();
+        this.data[name] = o;
+        if (!snap.metadata.fromCache) this.loaded[name] = true;
+        if (COLS.every(k => this.loaded[k])) { clearTimeout(timer); this.slow = false; }
+        this.emit();
+      }, e => { this.err[name] = (e && e.code) || 'unavailable'; this.loaded[name] = true; this.emit(); });
+    }
+  },
+  loadLocal() {
+    const d = LS.get('momoluna.data.v1', null);
+    if (d) for (const k of COLS) this.data[k] = d[k] || {};
+    for (const k of COLS) this.loaded[k] = true;
+    this.localOk = LS.set('momoluna.probe', 1);
+  },
+  saveLocal() { return LS.set('momoluna.data.v1', this.data); },
+  queue(path, fn) {
+    const p = (this.chains[path] || Promise.resolve()).catch(() => {}).then(fn);
+    this.chains[path] = p; return p;
+  },
+  async retry(fn) {
+    try { return await fn(); }
+    catch (e) { if (e && e.code === 'unavailable') { await new Promise(r => setTimeout(r, 600 + Math.random() * 900)); return fn(); } throw e; }
+  },
+  async put(col, id, body) {
+    if (this.mode !== 'db') { this.data[col] = { ...this.data[col], [id]: clone(body) }; this.saveLocal(); this.emit(); return; }
+    return this.queue(col + '/' + id, () => this.retry(() => this.col(col).doc(id).set(body)));
+  },
+  async merge(col, id, body) {
+    if (this.mode !== 'db') { const cur = clone(this.data[col][id] || {}); deepMerge(cur, clone(body)); this.data[col] = { ...this.data[col], [id]: cur }; this.saveLocal(); this.emit(); return; }
+    return this.queue(col + '/' + id, () => this.retry(async () => {
+      const ref = this.col(col).doc(id);
+      try { await ref.update(body); }
+      catch (e) { if (e && e.code === 'invalid_argument') { const s = await ref.get(); if (!s.exists) return ref.set(body); } throw e; }
+    }));
+  },
+  async remove(col, id) {
+    if (this.mode !== 'db') { const o = { ...this.data[col] }; delete o[id]; this.data[col] = o; this.saveLocal(); this.emit(); return; }
+    return this.queue(col + '/' + id, () => this.retry(() => this.col(col).doc(id).delete()));
+  }
+};
+/* ===== 사진: 작게 줄여서 따로 저장 (기록에는 사진 번호만) ===== */
+const PHOTO_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+const Photos = {
+  cache: {},
+  key: id => 'momoluna.photo.' + id,
+  async save(id, data, meta) {
+    if (Store.mode === 'db') { await Store.queue('photos/' + id, () => Store.retry(() => Store.col('photos').doc(id).set({ ...meta, data, at: Date.now() }))); }
+    else if (!LS.set(this.key(id), data)) throw { code: 'quota_exceeded' };
+    this.cache[id] = data;
+  },
+  async remove(id) {
+    delete this.cache[id];
+    try { if (Store.mode === 'db') await Store.remove('photos', id); else localStorage.removeItem(this.key(id)); } catch (e) { }
+  },
+  async get(id) {
+    if (id in this.cache) return this.cache[id];
+    let d = null;
+    if (Store.mode === 'db') { try { const s = await Store.col('photos').doc(id).get(); d = s.exists ? (s.data() || {}).data : null; } catch (e) { d = null; } }
+    else d = LS.get(this.key(id), null);
+    if (typeof d !== 'string' || !PHOTO_RE.test(d)) d = null;
+    this.cache[id] = d; return d;
+  }
+};
+function hydratePhotos(root) {
+  (root || document).querySelectorAll('img[data-photo]:not([data-done])').forEach(img => {
+    img.setAttribute('data-done', '1');
+    Photos.get(img.dataset.photo).then(d => { if (d) img.src = d; else img.replaceWith(Object.assign(document.createElement('span'), { className: 'muted small', textContent: '사진을 불러오지 못했어요' })); });
+  });
+}
+function readAsDataURL(file) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(file); }); }
+async function shrinkPhoto(file) {
+  const src = await readAsDataURL(file);
+  const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('decode')); i.src = src; });
+  const max = 900; const s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+  const w = Math.max(1, Math.round(img.naturalWidth * s)), h = Math.max(1, Math.round(img.naturalHeight * s));
+  const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h);
+  let q = 0.72, d = c.toDataURL('image/jpeg', q);
+  while (d.length > 170000 && q > 0.35) { q -= 0.1; d = c.toDataURL('image/jpeg', q); }
+  return d;
+}
+function dataToBlob(d) { const i = d.indexOf(','); const bin = atob(d.slice(i + 1)); const u = new Uint8Array(bin.length); for (let j = 0; j < bin.length; j++) u[j] = bin.charCodeAt(j); return new Blob([u], { type: d.slice(5, d.indexOf(';')) }); }
+function deepMerge(a, b) { for (const k of Object.keys(b)) { if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && a[k] && typeof a[k] === 'object' && !Array.isArray(a[k])) deepMerge(a[k], b[k]); else a[k] = b[k]; } return a; }
+function saveErr(e) {
+  const c = e && e.code;
+  if (c === 'quota_exceeded') return '저장 공간이 가득 찼어요. 오래된 기록을 내보낸 뒤 정리해 주세요.';
+  if (c === 'invalid_argument') return '이 화면에서는 기록을 저장할 권한이 없어요. 공유한 사람에게 편집 권한을 요청해 주세요.';
+  if (c === 'resource_exhausted') return '잠시 요청이 많았어요. 조금 뒤 다시 저장해 주세요.';
+  return '저장하지 못했어요. 연결을 확인하고 다시 시도해 주세요.';
+}
+
+/* ===== 기록 계산 ===== */
+const memo = { ver: -1, recs: {} };
+function recordsOf(cid) {
+  if (memo.ver !== Store.ver) { memo.ver = Store.ver; memo.recs = {}; }
+  if (memo.recs[cid]) return memo.recs[cid];
+  const out = [];
+  for (const [did, day] of Object.entries(Store.data.days)) {
+    if (!day || day.c !== cid) continue;
+    for (const [rid, r] of Object.entries(day.items || {})) if (r && !r.del && r.k && r.t) out.push({ ...r, id: rid, day: did });
+  }
+  out.sort((a, b) => b.t - a.t);
+  return (memo.recs[cid] = out);
+}
+const recsOnDay = (cid, k) => recordsOf(cid).filter(r => dkey(r.t) === k);
+function sleepSessions(cid) {
+  const asc = recordsOf(cid).filter(r => r.k === 'sleep' || r.k === 'wake').slice().reverse();
+  const out = []; let start = null;
+  for (const r of asc) {
+    if (r.k === 'sleep') start = r.t;
+    else if (start != null) { if (r.t - start < 20 * 3600000) out.push([start, r.t]); start = null; }
+  }
+  const ongoing = start != null && Date.now() - start < 16 * 3600000 ? start : null;
+  return { out, ongoing };
+}
+function sleepMinOn(cid, k) {
+  const a = keyToDate(k).getTime(), b = a + DAY; const { out, ongoing } = sleepSessions(cid);
+  let m = 0; const all = ongoing ? out.concat([[ongoing, Date.now()]]) : out;
+  for (const [s, e] of all) { const x = Math.max(s, a), y = Math.min(e, b); if (y > x) m += (y - x) / 60000; }
+  return m;
+}
+function dayStats(cid, k) {
+  const rs = recsOnDay(cid, k); const s = { n: rs.length, feed: 0, breast: 0, formulaMl: 0, formula: 0, pumpMl: 0, food: 0, pee: 0, poo: 0, maxTemp: null, med: 0, sleepMin: sleepMinOn(cid, k), hasSleep: rs.some(r => r.k === 'sleep' || r.k === 'wake') };
+  for (const r of rs) {
+    const v = r.v || {};
+    if (r.k === 'breast') { s.feed++; s.breast++; }
+    if (r.k === 'breast' || r.k === 'formula') s.hasFeed = true; if (['babyfood', 'meal', 'snack'].includes(r.k)) s.hasFood = true; if (r.k === 'pee' || r.k === 'poo') s.hasDiaper = true;
+    if (r.k === 'formula') { s.feed++; s.formula++; s.formulaMl += Number(v.ml) || 0; }
+    if (r.k === 'pump') s.pumpMl += Number(v.ml) || 0;
+    if (r.k === 'babyfood' || r.k === 'meal' || r.k === 'snack') s.food++;
+    if (r.k === 'pee') s.pee++;
+    if (r.k === 'poo') s.poo++;
+    if (r.k === 'temp' && v.c != null) s.maxTemp = Math.max(s.maxTemp ?? 0, Number(v.c));
+    if (r.k === 'med' || r.k === 'supp') s.med++;
+  }
+  return s;
+}
+function sleepRef(m) {
+  if (m < 1) return { t: '16~17시간', src: '대한소아청소년과학회' };
+  if (m < 4) return { t: '약 16시간', src: '보건복지부 아이사랑' };
+  if (m < 12) return { t: '12~16시간', src: '미국수면의학회' };
+  if (m < 36) return { t: '11~14시간', src: '미국수면의학회' };
+  if (m < 72) return { t: '10~13시간', src: '미국수면의학회' };
+  return { t: '9~12시간', src: '미국수면의학회' };
+}
+const feedRef = m => m < 1 ? { t: '하루 8~12회', src: '보건복지부 아이사랑' } : null;
+
+/* ===== 안전 규칙: AI와 따로 움직여요 ===== */
+const SAFE = [
+  { lv: '119', re: /숨(을|이)?\s*(잘\s*)?(못|안)\s*쉬|숨(이|을)?\s*(가빠|가쁘|차|헐떡)|숨쉬기\s*(힘들|어려)|호흡\s*곤란|헐떡|청색|입술(이)?\s*(파랗|파래|보라)|얼굴(이)?\s*(파랗|파래|창백)/, t: '숨쉬기 힘들어하거나 입술·얼굴이 파래요', d: '기다리지 말고 지금 바로 119에 전화하세요.' },
+  { lv: '119', re: /의식(이)?\s*(없|흐리|떨어|잃)|깨워도\s*(안|못)|반응(이)?\s*(없|안\s*해)/, t: '의식이 흐리거나 반응이 없어요', d: '기다리지 말고 지금 바로 119에 전화하세요.' },
+  { lv: '119', re: /경련|발작|경기(를|가)?\s*(해|하|일으|났)|눈(이)?\s*돌아가|온몸(을)?\s*떨/, t: '경련(경기)을 하고 있어요', d: '경련 중이면 기다리지 말고 바로 119에 전화하세요. 아이를 옆으로 눕히고 입에는 아무것도 넣지 마세요.' },
+  { lv: 'er', re: /(피|혈).{0,6}(토|구토)|(토|구토).{0,10}(피|혈)|(초록|녹색|담즙).{0,8}(토|구토)|(토|구토).{0,10}(초록|녹색)/, t: '피가 섞이거나 초록색인 구토', d: '바로 응급실에 가세요.' },
+  { lv: 'er', re: /눌러도\s*(안|않)\s*(사라|없어)|보라색?\s*(반점|점)/, t: '눌러도 사라지지 않는 발진', d: '바로 응급실에 가세요.' },
+  { lv: 'er', re: /축\s*처|많이\s*처지|처져\s*있|기운(이)?\s*(하나도\s*)?없|축\s*늘어|늘어져/, t: '아이가 많이 처져요', d: '바로 응급실에 가세요.' },
+  { lv: 'clinic', re: /소변(을|이)?\s*(거의\s*)?(안|못|없)|기저귀(가)?\s*(계속\s*)?(말라|마른|안\s*젖)|울어도\s*눈물(이)?\s*(안|없)|입(술)?(이)?\s*(바싹\s*)?(말라|마르)|탈수/, t: '탈수가 의심돼요', d: '소아청소년과 진료를 받으세요. 소변이 거의 없거나 많이 처지면 바로 응급실에 가세요.' }
+];
+const LV_ORDER = { '119': 0, er: 1, clinic: 2, watch: 3 };
+function tempAlert(c, site, child) {
+  if (c == null || isNaN(c)) return null;
+  const a = ageOf(child && child.birth); const fever = c >= 38.0 || c >= (FEVER_TH[site] ?? 38.0); const who = whoOf(child); const ct = Number(c).toFixed(1) + '℃' + (site ? ' (' + site + ')' : '');
+  if (fever && a.days >= 0 && a.months < 3) return { lv: 'er', who, t: `체온 ${ct}`, d: '생후 3개월 미만 아기는 열이 나면 잘 먹고 평소처럼 보여도 바로 응급실에서 진료를 받아야 해요. 숨쉬기 힘들어하거나 깨워도 반응이 없으면 바로 119에 연락하세요.' };
+  if (fever) return { lv: 'watch', who, t: `체온 ${ct} · 열이 있어요`, d: '아이를 자주 살펴봐 주세요. 많이 처지거나 눌러도 사라지지 않는 발진이 있으면 바로 응급실에 가고, 숨쉬기 힘들어하거나 경련을 하면 바로 119에 전화하세요. 열이 5일 이상 이어지면 진료를 받으세요.' };
+  return null;
+}
+const whoOf = ch => ch && ch.name ? `${ch.name} · ${ageOf(ch.birth).label}` : '';
+function textAlerts(text, child) {
+  const out = []; if (!text) return out;
+  for (const r of SAFE) if (r.re.test(text)) out.push({ lv: r.lv, t: r.t, d: r.d, who: whoOf(child) });
+  const m = text.match(/(3[5-9]|4[0-2])(\.\d)?\s*(도|℃)/);
+  if (m) { const a = tempAlert(parseFloat(m[1] + (m[2] || '')), null, child); if (a) out.push(a); }
+  return sortAlerts(out);
+}
+function sortAlerts(a) { const seen = new Set(); return a.filter(x => { const k = x.t; if (seen.has(k)) return false; seen.add(k); return true; }).sort((x, y) => LV_ORDER[x.lv] - LV_ORDER[y.lv]); }
+function recordAlerts(cid, child) {
+  const out = []; const since = Date.now() - 12 * 3600000;
+  for (const r of recordsOf(cid)) {
+    if (r.t < since) break;
+    if (r.k === 'temp') { const a = tempAlert(Number(r.v && r.v.c), r.v && r.v.site, child); if (a) { a.at = r.t; out.push(a); } break; }
+  }
+  for (const r of recordsOf(cid)) { if (r.t < since) break; if (r.note || (r.v && r.v.state)) out.push(...textAlerts([r.note, r.v && r.v.state === '피가 보임' ? '피 섞인 변' : ''].join(' '), child).filter(a => a.lv !== 'watch')); }
+  const fd = new Set(); const wk = Date.now() - 7 * DAY;
+  for (const r of recordsOf(cid)) { if (r.t < wk) break; if (r.k === 'temp' && Number(r.v && r.v.c) >= 38) fd.add(dkey(r.t)); }
+  if (fd.size >= 5) out.push({ lv: 'clinic', who: whoOf(child), t: '열이 5일 이상 기록됐어요', d: '열이 5일 이상 이어지면 소아청소년과 진료를 받으세요.' });
+  return sortAlerts(out);
+}
+function alertHtml(a) {
+  const lab = a.lv === '119' ? '<span class="big">119</span>' : icon('alert');
+  return `<div class="alert l${a.lv}" role="alert">${lab}<div>${a.who ? `<span class="who">${esc(a.who)}</span>` : ''}<b>${esc(a.t)}</b><p>${esc(a.d)}</p></div></div>`;
+}
+const LV_TITLE = { '119': '지금 바로 119에 전화하세요', er: '지금 진료가 필요해요', clinic: '진료를 받아 보세요', watch: '아이를 살펴봐 주세요' };
+const DISCLAIMER = '토리의 안내는 의료 진단을 대신할 수 없어요. 아이 상태가 걱정되면 소아청소년과 진료를 받으세요.';
+const SOURCES = '응급 기준: 질병관리청 국가건강정보포털 「소아 발열 대처법」 · 참고 범위: 보건복지부 아이사랑, 대한소아청소년과학회, 미국수면의학회 · 검토일 2026-12-14. 참고 범위는 아이마다 다를 수 있으며 정상·비정상을 판정하는 기준이 아니에요.';
+
+/* ===== 사용하는 사람(엄마 / 돌봄 파트너) ===== */
+const FEEDING = { breast: '모유', formula: '분유', mixed: '혼합', food: '이유식·밥' };
+const ROLES = ['아빠', '할머니', '할아버지', '산후관리사', '아이돌보미', '선생님', '기타'];
+const S = {
+  view: 'home', cid: LS.get('momoluna.cid', null), me: LS.get('momoluna.me', { role: 'parent' }),
+  chat: {}, recFilter: 'all', recDays: 7, repDate: null, repMetric: 'feed', careSeg: 'brief', busy: {}
+};
+const parentName = () => (Store.data.meta.family && Store.data.meta.family.parentName) || '엄마';
+function me() {
+  const m = S.me;
+  if (m && m.role === 'partner') { const p = Store.data.partners[m.pid]; if (p) return { role: 'partner', pid: m.pid, name: p.name, p }; }
+  return { role: 'parent', name: parentName() };
+}
+function setMe(m) { S.me = m; LS.set('momoluna.me', m); }
+function partnerActive(p, k = todayKey()) {
+  if (!p || p.off) return false;
+  if (p.type === 'day') return p.start === k;
+  if (p.type === 'period') return !!p.start && p.start <= k && (!p.end || k <= p.end);
+  if (p.type === 'regular') { const wd = keyToDate(k).getDay(); return (p.days || []).includes(wd) && (!p.start || p.start <= k) && (!p.end || k <= p.end); }
+  return false;
+}
+function schedTxt(p) {
+  const t = p.from || p.to ? ` ${p.from || ''}~${p.to || ''}` : '';
+  if (p.type === 'day') return `${p.start ? dLabel(p.start) : '날짜 미정'} 하루${t}`;
+  if (p.type === 'period') return `${p.start || '?'} ~ ${p.end || '계속'}${t}`;
+  if (p.type === 'regular') return `매주 ${(p.days || []).slice().sort().map(d => WK[d]).join('·') || '요일 미정'}${t}`;
+  return '';
+}
+function canWrite(cid) {
+  const m = me();
+  if (m.role !== 'partner') return { ok: true };
+  if (!partnerActive(m.p)) return { ok: false, why: `오늘은 돌봄 일정이 아니어서 기록할 수 없어요. 일정은 ${parentName()}에게 확인해 주세요.` };
+  if (!(m.p.kids || []).includes(cid)) return { ok: false, why: '맡은 아이가 아니어서 이 아이 기록은 볼 수만 있어요.' };
+  return { ok: true };
+}
+const byMe = () => { const m = me(); return m.role === 'partner' ? { role: 'partner', pid: m.pid, name: m.name } : { role: 'parent', name: m.name }; };
+
+/* ===== 토리 기록(멘토링·상담·리포트·브리핑) ===== */
+function toriList(cid) {
+  const out = [];
+  for (const [doc, v] of Object.entries(Store.data.tori)) {
+    if (!v || v.c !== cid) continue;
+    for (const [id, e] of Object.entries(v.list || {})) if (e && !e.del) out.push({ ...e, id, doc, d: v.d });
+  }
+  return out.sort((a, b) => (b.at || 0) - (a.at || 0));
+}
+async function saveTori(cid, entry, d = todayKey()) {
+  const id = uid();
+  await Store.merge('tori', cid + '_' + d, { c: cid, d, list: { [id]: { ...entry, at: Date.now(), by: byMe() } } });
+  return id;
+}
+function fbText(fb) {
+  if (!fb) return '피드백 없음';
+  if (fb.tried === 'no') return '못 해봤음';
+  return { good: '해봤고 효과가 있었음', same: '해봤지만 변화가 없었음', disliked: '해봤지만 아이가 오히려 싫어했음' }[fb.effect] || '해봤음';
+}
+
+/* ===== 토리 AI ===== */
+const AI = {
+  sample: null, dict: null, downloads: null, ready: false,
+  async init() {
+    const c = window.claude;
+    if (c && typeof c.use === 'function' && !NOLOGIN) {
+      const safe = n => c.use(n).catch(() => null);
+      const [s, d, dl] = await Promise.all([safe('sample'), safe('dictation'), safe('downloads')]);
+      this.sample = s; this.dict = d; this.downloads = dl;
+      if (s && typeof s.limits === 'function') { try { const l = await s.limits(); this.img = !!(l && l.images); } catch (e) { this.img = false; } }
+    }
+    if (!this.dict) this.dict = webSpeech();
+    this.ready = true;
+    if (this.dict) setupDictation();
+    refresh();
+  }
+};
+const aiOff = () => !AI.sample;
+function aiOffTxt() { return !AI.ready ? '토리를 깨우는 중이에요…' : NOLOGIN ? '로그인 없이 쓰는 시험판이라 토리 AI는 쉬고 있어요. 기록·안전 안내·리포트는 그대로 쓸 수 있어요.' : 'Claude에서 이 앱을 열면 토리 AI를 쓸 수 있어요. 기록은 그대로 할 수 있어요.'; }
+/* Claude 음성 입력이 없을 때 쓰는 브라우저 음성 인식 (크롬·사파리 등) */
+function webSpeech() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return null;
+  const cb = {}; let rec = null;
+  return {
+    onPartial(f) { cb.p = f; }, onFinal(f) { cb.f = f; }, onState(f) { cb.s = f; },
+    start() {
+      return new Promise((resolve, reject) => {
+        let started = false;
+        try { rec = new SR(); } catch (e) { reject({ code: 'unavailable' }); return; }
+        rec.lang = 'ko-KR'; rec.interimResults = true; rec.continuous = true;
+        rec.onstart = () => { started = true; cb.s && cb.s({ state: 'listening' }); resolve(); };
+        rec.onresult = e => { let fin = '', mid = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) fin += r[0].transcript; else mid += r[0].transcript; } if (fin && cb.f) cb.f({ text: fin.trim() }); if (cb.p) cb.p({ text: mid.trim() }); };
+        rec.onerror = e => { const code = e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'not_granted' : e.error === 'no-speech' || e.error === 'aborted' ? 'dismissed' : 'unavailable'; if (!started) reject({ code }); else if (code === 'not_granted') reject({ code }); };
+        rec.onend = () => { cb.s && cb.s({ state: 'idle' }); };
+        try { rec.start(); } catch (e) { reject({ code: 'unavailable' }); }
+      });
+    },
+    stop() { try { rec && rec.stop(); } catch (e) { } return Promise.resolve(); }
+  };
+}
+function aiErr(e) {
+  const c = e && e.code;
+  if (c === 'not_granted') { AI.sample = null; refresh(); return '토리 AI 사용이 허용되지 않았어요. 기록은 그대로 할 수 있어요.'; }
+  if (c === 'rate_limited') return '토리가 잠시 쉬고 있어요. 조금 뒤 다시 눌러 주세요.';
+  return '토리가 답하지 못했어요. 잠시 뒤 다시 시도해 주세요.';
+}
+const TORI_RULES = `너는 육아 앱 '토리야'의 AI 육아 동반자 '토리'야. 부모에게 따뜻하고 차분한 해요체로 말해.
+지켜야 할 것:
+- 의료 진단, 정상·비정상 판정, 발달장애 같은 진단명 언급은 하지 마. 걱정되면 소아청소년과 상담을 권해.
+- 기록이 없는 것은 '모른다'로 다루고, 부족하다고 판단하지 마.
+- 아이 프로필, 기록, 이전 멘토링에 대한 부모 피드백을 근거로 구체적으로 제안해. 효과가 없었거나 아이가 싫어한 방법은 다시 권하지 말고 다른 방법을 제안해.
+- 숨쉬기 힘듦, 입술이 파래짐, 의식 저하, 경련 중, 피나 초록색이 섞인 구토, 아이가 많이 처짐, 생후 3개월 미만 38℃ 이상 같은 응급 신호가 보이면 다른 말보다 먼저 '바로 119 또는 응급실'을 안내해.
+- 불안을 키우는 자극적 표현이나 과장은 쓰지 말고, 부모를 탓하지 마.
+- 이모지와 마크다운 기호(#, *, -)는 쓰지 말고 짧은 문단으로 말해.`;
+function statLine(s) {
+  const p = [];
+  if (s.feed) p.push(`수유 ${s.feed}회${s.formulaMl ? '(분유 ' + s.formulaMl + 'ml)' : ''}`);
+  if (s.sleepMin >= 1) p.push('수면 ' + durTxt(s.sleepMin));
+  if (s.food) p.push('식사·간식 ' + s.food + '회');
+  if (s.pee || s.poo) p.push(`소변 ${s.pee}·대변 ${s.poo}`);
+  if (s.maxTemp != null) p.push('최고 체온 ' + s.maxTemp.toFixed(1) + '℃');
+  if (s.med) p.push('약·영양제 ' + s.med + '회');
+  return p.join(', ') || `기록 ${s.n}건`;
+}
+const recLine = r => `${hm(r.t)} ${ITEMS[r.k] ? ITEMS[r.k].n : r.k}${desc(r) ? '(' + desc(r) + ')' : ''}${r.by && r.by.role === 'partner' ? ' [기록: ' + r.by.name + ']' : ''}`;
+function childContext(cid) {
+  const ch = Store.data.children[cid] || {}; const a = ageOf(ch.birth); const pf = ch.profile || {}; const L = [];
+  L.push(`[아이] ${ch.name}, ${a.label}${ch.sex ? ', ' + ch.sex : ''}${a.months < 12 && ch.feeding ? ', 수유 방식 ' + FEEDING[ch.feeding] : ''}`);
+  const pl = [['좋아하는 것', pf.likes], ['싫어하는 것', pf.dislikes], ['성향', pf.temperament], ['생활 습관', pf.habits], ['알레르기·주의', pf.allergy], ['요즘 고민', pf.worries], ['개선 목표', pf.goals]].filter(x => x[1]);
+  if (pl.length) L.push('[육아 프로필] ' + pl.map(x => x[0] + ': ' + x[1]).join(' / '));
+  const tk = todayKey(); const today = recsOnDay(cid, tk).slice().reverse();
+  L.push(`[오늘 ${tk} 기록 ${today.length}건] ` + (today.length ? today.slice(-60).map(recLine).join('; ') : '아직 없음'));
+  const ss = sleepSessions(cid); if (ss.ongoing) L.push(`[지금] ${hm(ss.ongoing)}부터 자는 중`);
+  const w = []; for (let i = 1; i <= 7; i++) { const k = addDays(tk, -i); const s = dayStats(cid, k); w.push(`${k}: ${s.n ? statLine(s) : '기록 없음'}`); }
+  L.push('[최근 7일] ' + w.join(' | '));
+  let n = 0; const acc = { feed: 0, sleep: 0, food: 0, pee: 0, poo: 0, ml: 0 };
+  for (let i = 1; i <= 30; i++) { const s = dayStats(cid, addDays(tk, -i)); if (!s.n) continue; n++; acc.feed += s.feed; acc.sleep += s.sleepMin; acc.food += s.food; acc.pee += s.pee; acc.poo += s.poo; acc.ml += s.formulaMl; }
+  if (n) L.push(`[최근 30일 중 기록한 ${n}일 평균, 기록한 것만 계산] 수유 ${(acc.feed / n).toFixed(1)}회, 분유 ${Math.round(acc.ml / n)}ml, 수면 ${durTxt(acc.sleep / n)}, 식사·간식 ${(acc.food / n).toFixed(1)}회, 소변 ${(acc.pee / n).toFixed(1)}회, 대변 ${(acc.poo / n).toFixed(1)}회`);
+  const hist = toriList(cid);
+  const ment = hist.filter(e => e.kind === 'daily').slice(0, 5).map(e => `${e.d} 미션 "${e.mission || ''}" → ${fbText(e.fb)}`);
+  if (ment.length) L.push('[이전 멘토링과 부모 피드백] ' + ment.join(' | '));
+  const qa = hist.filter(e => e.kind === 'qa').slice(0, 4).map(e => `${e.d} "${(e.q || '').slice(0, 80)}"`);
+  if (qa.length) L.push('[이전 상담 질문] ' + qa.join(' | '));
+  const ps = Object.values(Store.data.partners).filter(p => partnerActive(p) && (p.kids || []).includes(cid)).map(p => `${p.name}(${p.role})`);
+  if (ps.length) L.push('[오늘 함께 돌보는 사람] ' + ps.join(', '));
+  return L.join('\n');
+}
+const nowTxt = () => { const d = new Date(); return `${dkey(d)} (${WK[d.getDay()]}) ${hm(d)}`; };
+async function aiMentoring(cid) {
+  const input = `${TORI_RULES}\n\n아래 기록을 보고 오늘의 육아 멘토링을 해 줘. 지금은 ${nowTxt()}.\n${childContext(cid)}\n\nJSON 하나만 출력해:\n{"message":"오늘 아이의 하루를 이해하고 공감하는 2~3문장","points":["기록에서 보이는 점 최대 3개, 근거를 짧게"],"mission":"오늘 부모가 해볼 구체적인 한 가지","watch":"오늘 살펴볼 것 한 가지"}\n기록이 적으면 points는 비워 두고, 어떤 기록을 남기면 도움이 되는지 watch에 적어 줘.`;
+  return AI.sample.json(input, { modelTier: 'default' });
+}
+async function aiPhotoFood(dataUrl, k) {
+  const input = `너는 육아 기록 도우미야. 부모가 찍은 아이의 ${ITEMS[k].n} 사진을 보고 JSON 하나만 출력해.
+형식: {"food":"보이는 음식 이름을 쉼표로 짧게, 또는 null","amt":"조금|절반|다 먹음|더 먹음 중 하나 또는 null"}
+규칙: 사진에 보이는 것만 적고 추측하지 마. 먹기 전인지 먹은 뒤인지 알 수 없으면 amt는 null. 음식이 아니거나 알아볼 수 없으면 food도 null.`;
+  return AI.sample.json(input, { modelTier: 'quick', images: [dataToBlob(dataUrl)] });
+}
+async function aiParse(text) {
+  const keys = Object.entries(ITEMS).map(([k, it]) => `${k}=${it.n}`).join(', ');
+  const input = `너는 육아 기록 도우미야. 부모가 말하거나 쓴 문장에서 육아 기록을 뽑아 JSON 하나만 출력해.
+지금: ${nowTxt()}
+항목 키: ${keys}
+형식: {"records":[{"k":"항목 키","time":"HH:MM 또는 null","yesterday":false,"ml":null,"c":null,"site":null,"side":null,"min":null,"amt":null,"food":null,"name":null,"dose":null,"state":null,"mood":null,"note":null}],"question":null}
+규칙:
+- 시간이 분명하지 않으면 time은 null로 둬(추측 금지). '방금', '지금'은 지금 시각. 'n분 전', 'n시간 전'은 계산해. '3시'처럼 오전·오후가 없으면 지금보다 이전인 가장 가까운 시각.
+- 양이나 체온이 말에 없으면 null(추측 금지). ml과 c는 숫자만.
+- amt: 조금/절반/다 먹음/더 먹음, state: 보통/묽음/단단함/피가 보임/색이 이상함, mood: 좋음/보통/칭얼거림/많이 울음, side: 왼쪽/오른쪽/양쪽, site: 겨드랑이/귀/이마/입/항문 중 하나 또는 null.
+- 기록할 내용이 아니라 질문이나 고민이면 records는 비우고 question에 그 문장을 넣어. 섞여 있으면 둘 다 채워.
+- note에는 항목 칸에 못 담은 내용만 짧게.
+문장: """${text}"""`;
+  return AI.sample.json(input, { modelTier: 'quick' });
+}
+function fromParsed(o) {
+  const out = []; const now = Date.now();
+  for (const r of (o && o.records) || []) {
+    if (!r || !ITEMS[r.k]) continue;
+    let t = null;
+    if (r.time && /^\d{1,2}:\d{2}$/.test(r.time)) {
+      const [h, m] = r.time.split(':').map(Number); const d = new Date(); d.setHours(h, m, 0, 0); t = d.getTime();
+      if (r.yesterday) t -= DAY; else if (t > now + 5 * 60000) t -= DAY;
+    }
+    const v = {};
+    for (const f of ['ml', 'c', 'site', 'side', 'min', 'amt', 'food', 'name', 'dose', 'state']) if (r[f] != null && r[f] !== '') v[f] = r[f];
+    if (r.mood) v.m = r.mood;
+    out.push({ k: r.k, t, v, note: r.note || '' });
+  }
+  return { recs: out, question: (o && o.question) || null };
+}
+
+/* ===== AI 없이도 되는 간단 해석 ===== */
+const KW = [
+  ['pump', /유축/], ['formula', /분유/], ['breast', /모유|젖\s*(먹|물)|직수/], ['babyfood', /이유식/], ['snack', /간식|과자|과일/],
+  ['meal', /밥|식사|점심|저녁\s*먹|아침\s*먹/], ['water', /물\s*\d|우유|물(을)?\s*마/],
+  ['wake', /깼|깨어났|일어났|기상/], ['sleep', /잠들|재웠|잠(이)?\s*들|낮잠|잤|자기\s*시작/],
+  ['poo', /대변|응가|똥/], ['pee', /소변|쉬\s*했|쉬를|기저귀/],
+  ['temp', /체온|열(이|은)?\s*(나|\d)|\d\s*(도|℃)/], ['supp', /영양제|비타민|유산균/], ['med', /해열제|약(을)?\s*(먹|줬|복용|발랐)/], ['hospital', /병원|소아과|진료|예방접종/],
+  ['bath', /목욕/], ['dropoff', /등원/], ['pickup', /하원/], ['tummytime', /터미/], ['book', /책/], ['play', /놀이|놀았|놀아/],
+  ['emotion', /떼(를)?\s*(썼|쓰)|짜증|화를/], ['mood', /기분|칭얼|보챘|많이\s*울/], ['breast', /수유/]
+];
+function parseTime(s, now = Date.now()) {
+  let m;
+  if (/방금|지금/.test(s)) return now;
+  if ((m = s.match(/(\d+)\s*분\s*전/))) return now - Number(m[1]) * 60000;
+  if ((m = s.match(/(\d+)\s*시간\s*(반\s*)?전/))) return now - (Number(m[1]) + (m[2] ? 0.5 : 0)) * 3600000;
+  let h = null, mi = 0, ap = null;
+  if ((m = s.match(/(\d{1,2}):(\d{2})/))) { h = Number(m[1]); mi = Number(m[2]); }
+  else if ((m = s.match(/(오전|오후|아침|낮|저녁|밤|새벽)?\s*(\d{1,2})\s*시\s*(반|(\d{1,2})\s*분)?/))) { ap = m[1] || null; h = Number(m[2]); mi = m[3] === '반' ? 30 : (m[4] ? Number(m[4]) : 0); }
+  if (h == null || h > 24 || mi > 59) return null;
+  let hs;
+  if (ap === '오후' || ap === '저녁') hs = [h < 12 ? h + 12 : h];
+  else if (ap === '밤') hs = [h <= 5 ? h : h === 12 ? 0 : h < 12 ? h + 12 : h];
+  else if (ap === '낮') hs = [h <= 6 ? h + 12 : h];
+  else if (ap) hs = [h === 12 ? 0 : h];
+  else hs = h < 12 ? [h, h + 12] : [h % 24];
+  const offs = /어제/.test(s) ? [-1] : [0, -1]; let best = null;
+  for (const o of offs) for (const hh of hs) { const d = new Date(now + o * DAY); d.setHours(hh, mi, 0, 0); const t = d.getTime(); if (t <= now + 5 * 60000 && (best == null || t > best)) best = t; }
+  return best;
+}
+function localParse(text, child) {
+  const QRE = /\?|어떻게|궁금|알려|방법|할까|될까|좋을까|괜찮을까|해야\s*(해|하나|할)/;
+  const sents = text.split(/(?<=[?!])\s*|\n|(?<!\d)\.(?!\d)/).map(x => x && x.trim()).filter(Boolean);
+  const qs = sents.filter(x => QRE.test(x));
+  const parts = sents.filter(x => !qs.includes(x)).join(', ').split(/,|그리고|(?<=[가-힣])고\s|다가\s/).map(x => x.trim()).filter(Boolean);
+  const recs = []; const items = (child && child.items) || [];
+  for (const p of parts) {
+    let k = null; for (const [kk, re] of KW) if (re.test(p)) { k = kk; break; }
+    if (!k) continue;
+    if (k === 'breast' && /수유/.test(p) && !/모유/.test(p) && !items.includes('breast') && items.includes('formula')) k = 'formula';
+    const t = parseTime(p); const v = {}; const it = ITEMS[k];
+    const rest = p.replace(/(\d+)\s*(시간|시|분)/g, ' ').replace(/\d{1,2}:\d{2}/g, ' ');
+    if (it.f === 'amount') { const m = rest.match(/(\d{2,4})\s*(ml|mL|미리|밀리|cc|씨씨)?/); if (m) v.ml = Number(m[1]); }
+    if (k === 'temp') { const m = p.match(/(3[4-9]|4[0-2])(\.\d)?/); if (m) v.c = parseFloat(m[0]); const s = SITES.find(x => p.includes(x)); if (s) v.site = s; }
+    if (k === 'breast') { const s = SIDES.find(x => p.includes(x)); if (s) v.side = s; const m = rest.match(/(\d{1,2})\s*분/); if (m) v.min = Number(m[1]); }
+    if (k === 'poo') { if (/피/.test(p)) v.state = '피가 보임'; else if (/설사|묽/.test(p)) v.state = '묽음'; else if (/단단|딱딱/.test(p)) v.state = '단단함'; }
+    if (it.f === 'food') { const m = AMT.find(x => p.includes(x.split(' ')[0])); if (m) v.amt = m; }
+    recs.push({ k, t, v, note: it.f === 'text' || it.f === 'food' || k === 'med' ? p : '' });
+  }
+  const q = qs.join(' ');
+  return { recs, question: recs.length ? (q || null) : (q || text) };
+}
+
+/* ===== 화면 그리기 ===== */
+let raf = 0, mounted = '';
+function refresh(remount) { if (remount) mounted = ''; if (raf) return; raf = requestAnimationFrame(() => { raf = 0; render(); }); }
+const kids = () => Object.entries(Store.data.children).map(([id, c]) => ({ ...c, id })).filter(c => c && !c.del && c.name).sort((a, b) => (a.order || 0) - (b.order || 0));
+const child = () => Store.data.children[S.cid] ? { ...Store.data.children[S.cid], id: S.cid } : null;
+const itemsOf = ch => (ch && ch.items && ch.items.length) ? ch.items.filter(k => ITEMS[k]) : defaultItems(ch && ch.birth, ch && ch.feeding);
+function visibleKids() { const m = me(), ks = kids(); if (m.role === 'partner') { const mine = ks.filter(c => (m.p.kids || []).includes(c.id)); if (mine.length) return mine; } return ks; }
+function ensureCid() { const list = visibleKids(); if (!list.find(c => c.id === S.cid)) { S.cid = list[0] ? list[0].id : null; LS.set('momoluna.cid', S.cid); } }
+function ready() { return Store.mode !== 'loading' && Store.loaded.children && Store.loaded.meta && Store.loaded.partners; }
+
+function render() {
+  const main = $('#main');
+  if (!ready()) {
+    if (mounted !== 'loading') { mounted = 'loading'; $('#kids').innerHTML = ''; $('#nav').hidden = true; }
+    main.innerHTML = `<div class="loading"><img class="hero" src="${HERO}" alt="엄마와 아기"><p>기록을 불러오는 중이에요…</p>${Store.slow ? '<p class="muted">연결이 느려요. 네트워크를 확인하거나 잠시 기다려 주세요.</p>' : ''}</div>`;
+    return;
+  }
+  if (!kids().length) {
+    $('#nav').hidden = true; $('#kids').innerHTML = ''; renderBanners();
+    if (mounted !== 'onb') { mounted = 'onb'; mountOnboarding(main); }
+    return;
+  }
+  ensureCid(); $('#nav').hidden = false;
+  renderKids(); renderBanners(); renderNav();
+  const key = S.view + '|' + S.cid + '|' + me().role + (me().pid || '');
+  if (mounted !== key) { mounted = key; VIEWS[S.view].mount(main); window.scrollTo(0, 0); }
+  VIEWS[S.view].refresh(main);
+  hydratePhotos(main);
+}
+const sec = (main, n) => main.querySelector(`[data-sec="${n}"]`);
+function renderKids() {
+  const m = me(); const vis = visibleKids();
+  $('#kids').innerHTML = vis.map(c => `<button class="kid" data-act="kid" data-id="${esc(c.id)}" aria-pressed="${c.id === S.cid}"><span class="av">${esc((c.name || '?').slice(0, 1))}</span>${esc(c.name)} <small>${esc(ageOf(c.birth).label)}</small></button>`).join('')
+    + (m.role === 'parent' ? `<button class="kid add" data-act="kid-new">${icon('plus')} 아이 추가</button>` : '');
+}
+const TRIAL_SEEN = LS.get('momoluna.trialSeen', false);
+const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+const isIOS = () => /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const inKakao = () => /KAKAOTALK/i.test(navigator.userAgent);
+function installBanner() {
+  if (isStandalone() || LS.get('momoluna.installHide', false)) return '';
+  const close = `<button class="iconbtn sm" data-act="install-hide" aria-label="설치 안내 닫기">${icon('x')}</button>`;
+  if (inKakao()) return `<div class="banner install">${icon('download')}<span><b>카카오톡 안에서는 앱을 설치할 수 없어요.</b> ${isIOS() ? '오른쪽 아래 ⋯(더보기) → \'다른 브라우저로 열기\'를 눌러 사파리에서 열어 주세요.' : '아래 버튼을 눌러 크롬에서 열어 주세요.'}${isIOS() ? '' : '<br><button class="btn sm primary" data-act="open-external" style="margin-top:6px">크롬에서 열기</button>'}</span>${close}</div>`;
+  if (S.installEvt) return `<div class="banner install">${icon('download')}<span><b>토리야를 휴대폰에 설치해 보세요.</b> 홈 화면 아이콘으로 앱처럼 바로 열 수 있어요.<br><button class="btn sm primary" data-act="install" style="margin-top:6px">설치하기</button></span>${close}</div>`;
+  if (isIOS()) return `<div class="banner install">${icon('download')}<span><b>아이폰에 설치하기:</b> 사파리 아래쪽 공유 버튼(□↑) → '홈 화면에 추가'를 누르면 앱처럼 쓸 수 있어요.</span>${close}</div>`;
+  return `<div class="banner install">${icon('download')}<span><b>휴대폰에 설치하기:</b> 크롬 오른쪽 위 ⋮ → '홈 화면에 추가' 또는 '앱 설치'를 눌러 주세요.</span>${close}</div>`;
+}
+function renderBanners() {
+  const b = [];
+  const slim = (TRIAL || NOLOGIN) && TRIAL_SEEN && !S.trialMore;
+  if ((TRIAL || NOLOGIN) && !TRIAL_SEEN) LS.set('momoluna.trialSeen', true);
+  const PHOTO_NOTE = ' 시험판에서는 아이 얼굴 사진 대신 음식·물건 사진으로 시험해 주세요.';
+  if (TRIAL && Store.mode === 'db') b.push(`<div class="banner info">${icon('alert')}<span><b>테스터용 시험판이에요.</b> 내 기록은 내 계정에만 따로 저장돼서 다른 테스터도, 앱을 보낸 사람도 볼 수 없어요. 써 보고 느낀 점을 앱을 보낸 분께 알려 주세요.${PHOTO_NOTE}</span></div>`);
+  if (NOLOGIN) b.push(Store.localOk === false ? `<div class="banner warn">${icon('alert')}<span>이 브라우저에서는 기록을 저장할 수 없어서 화면을 닫으면 기록이 사라져요. 크롬이나 사파리에서 링크를 열어 주세요.</span></div>` : `<div class="banner info">${icon('alert')}<span><b>로그인 없이 쓰는 시험판이에요.</b> 기록은 지금 쓰는 휴대폰(브라우저)에만 저장돼서 다른 사람은 볼 수 없어요. ${PWA ? '휴대폰을 바꾸거나 앱을 지우기 전에 설정 → 백업 받기를 해 두세요.' : '같은 휴대폰·같은 브라우저로 열어야 기록이 이어져요.'}${PHOTO_NOTE}</span></div>`);
+  else if (Store.mode === 'local') b.push(`<div class="banner info">${icon('alert')}<span>${Store.noId ? '시험판은 Claude에 로그인하고 초대받은 계정으로 열어야 기록이 계정에 저장돼요. 지금은 이 기기에만 잠깐 저장돼요.' : TRIAL ? '시험용 화면이에요. 기록이 이 기기에만 저장돼요.' : '시험용 화면이에요. 기록이 이 기기에만 저장돼요. Claude에서 열면 가족과 함께 쓸 수 있어요.'}</span></div>`);
+  if (Store.mode === 'db' && Store.canWrite === false) b.push(`<div class="banner warn">${icon('alert')}<span>보기 권한으로 들어와서 기록을 저장할 수 없어요. 앱을 보낸 분께 편집 권한으로 다시 초대해 달라고 해 주세요.</span></div>`);
+  if (Store.slow) b.push(`<div class="banner warn">${icon('alert')}<span>최신 기록을 아직 받지 못했어요. 보이는 내용이 예전 것일 수 있어요.</span></div>`);
+  if (PWA) { const ib = installBanner(); if (ib) b.unshift(ib); }
+  if (slim) { const i = b.findIndex(x => x.startsWith('<div class="banner info">')); if (i >= 0) b[i] = `<div class="banner info slim">${icon('alert')}<span>시험판 · ${NOLOGIN ? '기록은 이 휴대폰에만 저장돼요' : '내 기록은 내 계정에만 저장돼요'}</span><button class="btn ghost sm" data-act="trial-more">자세히</button></div>`; }
+  const errs = Object.values(Store.err); if (errs.length) b.push(`<div class="banner warn">${icon('alert')}<span>기록 저장소와 연결이 끊겼어요. 앱을 다시 열어 주세요.</span></div>`);
+  const m = me();
+  if (m.role === 'partner') b.push(`<div class="banner partner">${icon('care')}<span><b>${esc(m.name)}</b>${ro(m.name)} 기록하고 있어요 · ${esc(schedTxt(m.p))}${partnerActive(m.p) ? '' : ' · 오늘은 돌봄 일정이 아니에요'}</span></div>`);
+  $('#banners').innerHTML = b.join('');
+}
+const NAV = [['home', '홈', 'house'], ['records', '기록', 'list'], ['tori', '토리', 'sparkles'], ['care', '돌봄', 'care'], ['report', '리포트', 'chart']];
+function renderNav() {
+  const nav = $('#nav .in'); if (!nav.children.length) nav.innerHTML = NAV.map(([v, l, ic]) => `<button data-act="nav" data-v="${v}">${icon(ic)}${l}</button>`).join('');
+  $$('#nav button').forEach(b => b.setAttribute('aria-current', b.dataset.v === S.view ? 'page' : 'false'));
+}
+function go(view) { S.view = view; refresh(true); }
+const talkBox = (id, ph) => `<div class="talk"><textarea id="${id}" rows="1" placeholder="${esc(ph)}" aria-label="${esc(ph)}"></textarea><button class="mic" data-act="mic" data-for="${id}" aria-label="말로 입력">${icon('mic')}</button><button class="send" data-act="${id}-send" aria-label="보내기">${icon('send')}</button></div>`;
+
+/* ----- 공통 조각 ----- */
+function recLi(r) {
+  const it = ITEMS[r.k] || { n: r.k, ic: 'memo', g: 'memo' }; const d = desc(r); const by = r.by && r.by.name ? r.by.name : '';
+  return `<li><button class="rec" data-act="edit" data-day="${esc(r.day)}" data-id="${esc(r.id)}"><span class="t">${hm(r.t)}</span><span class="ic g-${it.g}">${icon(it.ic)}</span><span class="what"><b>${esc(it.n)}</b>${d ? `<div class="d">${esc(d)}</div>` : ''}</span>${r.v && r.v.photo && canSeePhoto(r) ? `<img class="tthumb" data-photo="${esc(r.v.photo)}" alt="기록 사진">` : ''}<span class="by">${esc(by)}</span></button></li>`;
+}
+function summaryHtml(cid, k, title) {
+  const ch = child(); const s = dayStats(cid, k); const a = ageOf(ch.birth, keyToDate(k).getTime() + DAY - 1); const items = new Set(itemsOf(ch));
+  const tiles = []; const fr = feedRef(a.months); const sr = sleepRef(a.months);
+  const NO = '<span class="none">미기록</span>';
+  if (items.has('breast') || items.has('formula') || s.feed) tiles.push(['수유', 'milk', s.hasFeed ? `${s.feed}<small>회</small>` : NO, [s.formulaMl ? `분유 ${s.formulaMl}ml` : '', fr ? `참고 범위 ${fr.t}` : ''].filter(Boolean).join(' · ')]);
+  if (items.has('babyfood') || items.has('meal') || items.has('snack') || s.food) tiles.push(['식사·간식', 'utensils', s.hasFood ? `${s.food}<small>회</small>` : NO, '']);
+  if (items.has('sleep') || s.sleepMin) tiles.push(['수면', 'moon', s.sleepMin >= 1 ? esc(durTxt(s.sleepMin)) : s.hasSleep ? '0분' : NO, `참고 범위 ${sr.t} (낮잠 포함)`]);
+  if (items.has('pee') || items.has('poo') || s.pee || s.poo) tiles.push(['배변', 'droplet', s.hasDiaper ? `${s.pee}<small>소변</small> ${s.poo}<small>대변</small>` : NO, '']);
+  if (s.maxTemp != null) tiles.push(['최고 체온', 'therm', `${s.maxTemp.toFixed(1)}<small>℃</small>`, '']);
+  if (s.med) tiles.push(['약·영양제', 'pill', `${s.med}<small>회</small>`, '']);
+  if (s.pumpMl) tiles.push(['유축', 'droplets', `${s.pumpMl}<small>ml</small>`, '']);
+  const st = [];
+  if (k === todayKey()) {
+    const lf = recordsOf(cid).find(r => r.k === 'breast' || r.k === 'formula');
+    if (lf) st.push(`<span>${icon('milk')}마지막 수유 ${esc(agoTxt(lf.t))}</span>`);
+    const ss = sleepSessions(cid);
+    if (ss.ongoing) st.push(`<span>${icon('moon')}${hm(ss.ongoing)}부터 자는 중 (${esc(durTxt((Date.now() - ss.ongoing) / 60000))}째)</span>`);
+    const lm = recordsOf(cid).find(r => ['babyfood', 'meal', 'snack'].includes(r.k)); if (lm && !lf) st.push(`<span>${icon('utensils')}마지막 식사 ${esc(agoTxt(lm.t))}</span>`);
+  }
+  return `<h2>${icon('activity')}${esc(title)}<span class="sub">기록 ${s.n}건</span></h2>${st.length ? `<div class="status">${st.join('')}</div>` : ''}
+  <div class="stats">${tiles.map(t => `<div class="stat"><div class="l">${icon(t[1])}${t[0]}</div><div class="v${String(t[2]).includes('class="none"') ? ' none' : ''}">${t[2]}</div>${t[3] ? `<div class="ref">${esc(t[3])}</div>` : ''}</div>`).join('')}</div>
+  <p class="disc" style="margin:10px 0 0">'미기록'은 기록이 없다는 뜻이고 0회가 아니에요. 기록한 것만 계산해요. 참고 범위는 아이마다 다를 수 있고, 정상·비정상을 가르는 기준이 아니에요.</p>`;
+}
+function fbBlock(e) {
+  const a = `data-doc="${esc(e.doc)}" data-id="${esc(e.id)}"`;
+  if (e.fb && (e.fb.tried === 'no' || e.fb.effect)) return `<div class="fbdone">${icon('heart')}${esc(fbText(e.fb))} · 다음 제안에 반영할게요</div>`;
+  if (e.fb && e.fb.tried === 'yes') return `<div class="fb"><span class="q">해보니 어땠나요?</span><div class="chips">${[['good', '효과가 있었어요'], ['same', '변화가 없었어요'], ['disliked', '오히려 싫어했어요']].map(([v, l]) => `<button class="chip" data-act="fb" ${a} data-f="effect" data-v="${v}">${l}</button>`).join('')}</div></div>`;
+  return `<div class="fb"><span class="q">미션을 해보셨나요?</span><div class="chips"><button class="chip" data-act="fb" ${a} data-f="tried" data-v="yes">해봤어요</button><button class="chip" data-act="fb" ${a} data-f="tried" data-v="no">못 했어요</button></div></div>`;
+}
+function mentoringHtml(e, withFb = true, compact = false) {
+  const more = (e.points && e.points.length ? `<ul class="pts">${e.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : '') + (e.watch ? `<div class="watch">${icon('clock')} ${esc(e.watch)}</div>` : '');
+  return `<div class="torimsg${compact ? ' clamp' : ''}">${esc(e.text || '')}</div>${e.mission ? `<div class="mission"><b>오늘의 미션</b>${esc(e.mission)}</div>` : ''}${withFb && e.mission ? fbBlock(e) : ''}${more ? (compact ? `<details style="margin-top:6px"><summary>자세히 보기</summary>${more}</details>` : more) : ''}`;
+}
+function toriCardHtml(cid) {
+  const ch = child(); const tk = todayKey(); const list = toriList(cid);
+  const today = list.find(e => e.kind === 'daily' && e.d === tk); const prev = list.find(e => e.kind === 'daily' && e.d !== tk);
+  const busy = S.busy['m' + cid];
+  const btn = l => `<button class="btn primary sm" data-act="mentor" ${aiOff() || busy ? 'disabled' : ''}>${busy ? '생각 중…' : l}</button>`;
+  let h = `<div class="torihead"><span class="toriav">${icon('sparkles')}</span><div class="grow"><b>오늘의 토리 멘토링</b><span class="muted small">${today && !busy ? esc(ch.name) + '의 기록을 보고 제안했어요' : esc(ch.name) + '의 기록을 보고 오늘 방향을 제안해요'}</span></div>${today && !busy ? '' : btn('받기')}</div>`;
+  if (today && !busy) return h + mentoringHtml(today, true, true) + `<div class="row" style="margin-top:6px"><button class="btn ghost sm" data-act="mentor" ${aiOff() ? 'disabled' : ''}>${icon('sparkles')}다시 받기</button></div>`;
+  if (aiOff()) h += `<p class="hint" style="margin:8px 0 0">${esc(aiOffTxt())}</p>`;
+  if (prev && prev.mission && !(prev.fb && (prev.fb.tried === 'no' || prev.fb.effect))) h += `<div class="mission" style="margin-top:10px;background:var(--surface2)"><b>${esc(dLabel(prev.d))}의 미션</b>${esc(prev.mission)}${fbBlock(prev)}</div>`;
+  return h;
+}
+
+/* ----- 홈 ----- */
+const VIEWS = {};
+VIEWS.home = {
+  mount(main) {
+    const ch = child();
+    main.innerHTML = `<div class="col" data-sec="alerts"></div>
+<div data-sec="toriline"></div>
+<section class="card qcard"><div class="qhead"><h2 class="qt">${esc(ch.name)}의 간편 기록</h2><span class="muted small">${esc(ch.name)} · ${esc(ageOf(ch.birth).label)}</span></div>
+<div data-sec="quick"></div>
+<div id="rpanel" data-sec="panel"></div>
+<button class="vcard" id="vcard" data-act="voice-open"><span class="vmic">${icon('mic')}</span><span><b>토리야, 오늘 말이야…</b><small>메뉴에 없는 내용도 말하거나 적어서 자유롭게 기록해요.</small></span></button>
+<div class="vbox" id="vbox" hidden>${talkBox('talk', '예: 3시에 밥 반 공기 먹고 낮잠 잤어')}<p class="dstat" data-dstat="talk" aria-live="polite" hidden></p><p class="hint">토리가 기록으로 정리하고, 저장 전에 한 번 보여 드려요. 궁금한 건 그대로 물어봐도 돼요.</p></div>
+</section>
+<section class="card tori" data-sec="tori"></section>
+<section class="card" data-sec="summary"></section>
+<section class="card" data-sec="care"></section>
+<section class="card" data-sec="today"></section>
+<p class="disc">${esc(DISCLAIMER)}</p>`;
+  },
+  refresh(main) {
+    const cid = S.cid, ch = child();
+    sec(main, 'alerts').innerHTML = recordAlerts(cid, ch).map(alertHtml).join('');
+    sec(main, 'toriline').innerHTML = toriLineHtml(cid);
+    sec(main, 'quick').innerHTML = quickHtml(cid);
+    const pe = sec(main, 'panel'); if (S.panel && !pe.firstChild) pe.innerHTML = panelHtml(); else if (!S.panel && pe.firstChild) pe.innerHTML = '';
+    sec(main, 'tori').innerHTML = toriCardHtml(cid);
+    sec(main, 'summary').innerHTML = summaryHtml(cid, todayKey(), '오늘의 생활 요약');
+    sec(main, 'care').innerHTML = careMiniHtml(cid);
+    const tr = recsOnDay(cid, todayKey());
+    sec(main, 'today').innerHTML = `<h2>${icon('clock')}오늘의 기록<button class="btn ghost sm h2act" data-act="nav" data-v="records">전체 보기</button></h2>` +
+      (tr.length ? `<ul class="tl">${tr.slice(0, 8).map(recLi).join('')}</ul>` : `<div class="empty"><img src="${HERO}" alt="">아직 오늘 기록이 없어요. 위 메뉴를 누르거나 "토리야"로 말해 보세요.</div>`);
+  }
+};
+/* 메뉴 칸: 잠들었어요·일어났어요는 '수면', 소변·대변은 '배변' 한 칸으로 묶어요 */
+const TILE_PAIRS = { sleep: ['T_sleep', '수면', '🌙'], wake: ['T_sleep', '수면', '🌙'], pee: ['T_diaper', '배변', '🚽'], poo: ['T_diaper', '배변', '🚽'] };
+const tilesOf = ch => tilesFrom(itemsOf(ch));
+const allTiles = () => tilesFrom(Object.keys(ITEMS));
+function moreTiles(ch) { const home = new Set(tilesOf(ch).map(t => t.id)); return allTiles().filter(t => !home.has(t.id)); }
+function findTile(id) { return tilesOf(child()).find(t => t.id === id) || allTiles().find(t => t.id === id); }
+function tilesFrom(ks) {
+  const out = []; const at = {};
+  for (const k of ks) {
+    const pair = TILE_PAIRS[k];
+    if (pair) { if (at[pair[0]] != null) { out[at[pair[0]]].ks.push(k); continue; } at[pair[0]] = out.length; out.push({ id: pair[0], n: pair[1], em: pair[2], ks: [k] }); continue; }
+    out.push({ id: k, n: ITEMS[k].n, em: ITEMS[k].em, ks: [k] });
+  }
+  return out;
+}
+function quickHtml(cid) {
+  const ch = child(); const cw = canWrite(cid); const ts = tilesOf(ch); const mt = moreTiles(ch);
+  const tileBtn = t => `<button class="tile${t.id === 'sick' ? ' sick' : ''}" data-act="tile" data-t="${t.id}" aria-pressed="${!!(S.panel && S.panel.tile === t.id)}" ${cw.ok ? '' : 'disabled'}><span class="em" aria-hidden="true">${t.em}</span>${esc(t.n)}</button>`;
+  const moreBtn = mt.length ? `<button class="tile more" data-act="more" aria-expanded="${!!S.more}"><span class="em" aria-hidden="true">${S.more ? '➖' : '➕'}</span>${S.more ? '접기' : '더보기'}</button>` : '';
+  return (cw.ok ? '' : `<div class="banner warn" style="margin:0 0 10px">${icon('alert')}<span>${esc(cw.why)}</span></div>`) +
+    `<div class="tgrid">${ts.map(tileBtn).join('')}${moreBtn}</div>` +
+    (S.more && mt.length ? `<h3 class="morehead">더 많은 메뉴</h3><div class="tgrid">${mt.map(tileBtn).join('')}</div>` : '') +
+    `<p class="hint" style="margin:10px 0 0">자주 쓰는 메뉴는 오른쪽 위 ${icon('settings')} 설정에서 바꿀 수 있어요.</p>`;
+}
+function prefillFor(k, cid) {
+  const it = ITEMS[k]; const pre = {}; let hint = '';
+  const last = recordsOf(cid).find(r => r.k === k); const lv = (last && last.v) || {};
+  if (it.f === 'amount' && lv.ml) { pre.ml = lv.ml; hint = `지난번 ${lv.ml}ml를 미리 넣어 두었어요. 맞는지 확인해 주세요.`; }
+  if (it.f === 'temp') pre.site = lv.site || '겨드랑이';
+  if (it.f === 'med' && lv.name) { pre.name = lv.name; if (lv.dose) pre.dose = lv.dose; hint = '지난번 내용을 미리 넣어 두었어요. 맞는지 확인해 주세요.'; }
+  return { pre, hint };
+}
+const memoBox = (id, ph, val, lab) => `<div class="field"><label for="${id}">${esc(lab)}</label><div class="talk mini"><textarea id="${id}" class="in" rows="2" maxlength="500" placeholder="${esc(ph)}">${esc(val || '')}</textarea><button type="button" class="mic" data-act="mic" data-for="${id}" aria-label="말로 입력">${icon('mic')}</button></div><p class="dstat" data-dstat="${id}" aria-live="polite" hidden></p></div>`;
+function panelHtml() {
+  const P = S.panel; const ch = child(); if (!P || !ch) return '';
+  const tile = findTile(P.tile); if (!tile) return '';
+  const k = P.k, it = ITEMS[k]; const { pre, hint } = prefillFor(k, S.cid);
+  const sub = tile.ks.length > 1 ? `<div class="chips sub" data-chips="sub">${tile.ks.map(x => `<button type="button" class="chip" data-v="${x}" aria-pressed="${x === k}">${ITEMS[x].em} ${esc(ITEMS[x].n)}</button>`).join('')}</div>` : '';
+  const when = `<div class="field"><span class="lab">언제</span><div class="chips" data-chips="pwhen"><button type="button" class="chip" data-v="now" aria-pressed="${P.when !== 'set'}">지금</button><button type="button" class="chip" data-v="set" aria-pressed="${P.when === 'set'}">${icon('clock')}시간 바꾸기</button></div>
+<div class="ptime" ${P.when === 'set' ? '' : 'hidden'}><div class="row" style="flex-wrap:nowrap"><input type="date" id="f-date" aria-label="날짜" value="${todayKey()}" max="${todayKey()}" style="flex:1.2;width:auto;min-width:0"><input type="time" id="f-time" aria-label="시각" value="${hm(Date.now())}" style="flex:1;width:auto;min-width:0"></div><div class="chips">${[10, 30, 60].map(m => `<button type="button" class="chip" data-act="pago" data-m="${m}">${m < 60 ? m + '분 전' : '1시간 전'}</button>`).join('')}</div></div></div>`;
+  let fields;
+  if (it.f === 'food') fields = `<div class="field"><span class="lab">먹은 양 (선택)</span>${chipsHtml('amt', AMT, null)}</div>` + memoBox('f-food', '무엇을 얼마나 먹었나요? 간단하게 기록해 주세요.', '', '무엇을 먹었나요');
+  else if (it.f === 'text') fields = memoBox('f-note', it.ph || '간단하게 기록해 주세요.', '', '내용');
+  else fields = fieldsHtml(k, pre, '') + memoBox('f-note', '간단하게 기록해 주세요. (선택)', '', '메모');
+  const photo = it.photo ? `<div class="field"><span class="lab">사진 (선택)</span><div class="row"><label class="btn sm"><input type="file" accept="image/*" capture="environment" data-photo-in hidden>📷 사진 찍기</label><label class="btn sm"><input type="file" accept="image/*" data-photo-in hidden>🖼️ 앨범에서</label></div><p class="hint" style="margin:6px 0 0">목욕·맨몸 사진은 올리지 말아 주세요. 사진은 위치 정보를 지우고 작게 줄여 저장해요.</p><div data-sec="pthumb">${pthumbHtml()}</div></div>` : '';
+  return `<div class="rpanel"><div class="rphead"><b><span aria-hidden="true">${it.em}</span> ${esc(ch.name)}의 ${esc(tile.ks.length > 1 ? tile.n : it.n)} 기록</b><button class="iconbtn" data-act="pclose" aria-label="기록 칸 닫기">${icon('x')}</button></div>
+${sub}${when}${fields}${photo}${hint ? `<p class="hint" style="margin:-4px 0 10px">${esc(hint)}</p>` : ''}
+<button class="btn primary block" data-act="psave">기록 저장</button></div>`;
+}
+function canSeePhoto(r) { const m = me(); return m.role !== 'partner' || !!(r.by && r.by.pid && r.by.pid === m.pid); }
+function toriLineHtml(cid) {
+  const today = toriList(cid).find(e => e.kind === 'daily' && e.d === todayKey());
+  const txt = today && today.text ? today.text.split(/(?<=[.!?요])\s/)[0] : (aiOff() ? '토리 멘토링 카드 보기' : '오늘의 토리 멘토링 받기');
+  return `<button class="toriline" data-act="tori-jump"><span class="toriav sm">${icon('sparkles')}</span><span class="tl1">${today ? '<b>토리</b> ' : ''}${esc(txt)}</span>${icon('right')}</button>`;
+}
+function pthumbHtml() {
+  const P = S.panel; if (!P || !P.photo) return '';
+  return `<div class="pthumb"><img src="${P.photo}" alt="고른 사진"><button class="iconbtn" data-act="pphoto-del" aria-label="사진 빼기">${icon('x')}</button></div>`;
+}
+function careMiniHtml(cid) {
+  const ps = Object.entries(Store.data.partners).map(([id, p]) => ({ ...p, id })).filter(p => p && p.name && !p.del && (p.kids || []).includes(cid));
+  const act = ps.filter(p => partnerActive(p));
+  let h = `<h2>${icon('care')}함께하는 돌봄<button class="btn ghost sm h2act" data-act="nav" data-v="care">돌봄 보기</button></h2>`;
+  if (!ps.length) return h + `<p class="muted" style="margin:0">함께 돌보는 사람을 추가하면 기록과 모닝 브리핑을 함께 볼 수 있어요.</p>`;
+  h += act.length ? `<div class="plist">${act.map(p => `<div class="pitem"><span class="av">${esc(p.name.slice(0, 1))}</span><div class="grow"><b>${esc(p.name)}</b> <span class="muted small">${esc(p.role || '')}</span><div class="muted small">${esc(schedTxt(p))}</div>${p.lastNote && p.lastNote.text ? `<div class="small">남긴 말: ${esc(p.lastNote.text)}</div>` : ''}</div><span class="badge on">오늘 돌봄</span></div>`).join('')}</div>` : `<p class="muted" style="margin:0">오늘 돌봄 일정인 사람이 없어요.</p>`;
+  return h;
+}
+
+/* ----- 기록 ----- */
+VIEWS.records = {
+  mount(main) {
+    main.innerHTML = `<section class="card"><h2>${icon('list')}기록<button class="btn primary sm h2act" data-act="rec-any">${icon('plus')}기록 추가</button></h2><div class="chips" data-sec="filters"></div></section><section class="card" data-sec="list"></section>`;
+  },
+  refresh(main) {
+    const all = recordsOf(S.cid); const gs = ['all', ...Object.keys(GROUPS).filter(g => all.some(r => ITEMS[r.k] && ITEMS[r.k].g === g))];
+    if (!gs.includes(S.recFilter)) S.recFilter = 'all';
+    sec(main, 'filters').innerHTML = gs.map(g => `<button class="chip" data-act="filter" data-v="${g}" aria-pressed="${S.recFilter === g}">${g === 'all' ? '전체' : GROUPS[g]}</button>`).join('');
+    const tk = todayKey(); const from = addDays(tk, -(S.recDays - 1));
+    const rs = all.filter(r => (S.recFilter === 'all' || (ITEMS[r.k] && ITEMS[r.k].g === S.recFilter)) && dkey(r.t) >= from);
+    const byDay = {}; for (const r of rs) (byDay[dkey(r.t)] ||= []).push(r);
+    const days = Object.keys(byDay).sort().reverse();
+    const older = all.some(r => dkey(r.t) < from);
+    sec(main, 'list').innerHTML = (days.length ? days.map(k => `<div class="daysep">${esc(dLabel(k))}</div><ul class="tl">${byDay[k].map(recLi).join('')}</ul>`).join('') : `<div class="empty"><img src="${HERO}" alt="">최근 ${S.recDays}일 동안 남긴 기록이 없어요.</div>`)
+      + (older ? `<button class="btn block" style="margin-top:12px" data-act="more">이전 기록 더 보기</button>` : '')
+      + `<p class="disc" style="margin-top:12px">기록을 누르면 고치거나 지울 수 있어요.</p>`;
+  }
+};
+
+/* ----- 토리 ----- */
+const SUGGEST = m => m < 12 ? ['밤에 자주 깨요', '수유 간격이 괜찮을까요?', '낮잠 재우는 방법', '오늘 기록 정리해 줘'] : m < 36 ? ['밥을 잘 안 먹어요', '떼쓸 때 어떻게 해요?', '밤잠 루틴 만들기', '오늘 기록 정리해 줘'] : ['등원을 힘들어해요', '형제끼리 자주 다퉈요', '스스로 하게 돕는 방법', '오늘 기록 정리해 줘'];
+VIEWS.tori = {
+  mount(main) {
+    const ch = child();
+    main.innerHTML = `<section class="card tori"><div class="torihead"><span class="toriav">${icon('sparkles')}</span><div class="grow"><b>토리</b><span class="muted small">${esc(ch.name)}의 기록과 프로필을 기억하고 답해요</span></div></div><div class="suggest" data-sec="suggest"></div><p class="hint" data-sec="aioff"></p></section>
+<div class="chat" data-sec="chat" aria-live="polite"></div>
+<div class="chatbar">${talkBox('ask', '토리에게 물어보세요')}</div>
+<details class="card" data-sec="memory"></details>
+<p class="disc">${esc(DISCLAIMER)}<br>${esc(SOURCES)}</p>`;
+  },
+  refresh(main) {
+    const ch = child(); const msgs = S.chat[S.cid] || [];
+    sec(main, 'suggest').innerHTML = msgs.length ? '' : SUGGEST(ageOf(ch.birth).months).map(q => `<button data-act="ask-s" data-q="${esc(q)}">${esc(q)}</button>`).join('');
+    sec(main, 'aioff').textContent = aiOff() ? aiOffTxt() : '';
+    renderChat();
+    const det = sec(main, 'memory'); const open = det.open;
+    const pf = ch.profile || {}; const fbs = toriList(S.cid).filter(e => e.kind === 'daily' && e.mission).slice(0, 5);
+    const n7 = recordsOf(S.cid).filter(r => r.t > Date.now() - 7 * DAY).length, n30 = recordsOf(S.cid).filter(r => r.t > Date.now() - 30 * DAY).length;
+    const pfl = [['좋아하는 것', pf.likes], ['싫어하는 것', pf.dislikes], ['성향', pf.temperament], ['생활 습관', pf.habits], ['알레르기·주의', pf.allergy], ['요즘 고민', pf.worries], ['개선 목표', pf.goals]].filter(x => x[1]);
+    det.innerHTML = `<summary>토리가 기억하는 것</summary><p class="muted small">오늘 기록, 최근 7일(${n7}건)·30일(${n30}건) 기록, 육아 프로필, 이전 상담과 멘토링 피드백을 함께 보고 답해요.</p>
+<h3>육아 프로필</h3>${pfl.length ? `<ul class="pts">${pfl.map(x => `<li>${esc(x[0])}: ${esc(x[1])}</li>`).join('')}</ul>` : '<p class="muted small">아직 비어 있어요. 좋아하는 음식, 성향, 고민을 적어 두면 더 맞춤으로 답해요.</p>'}
+<button class="btn sm" data-act="kid-edit" style="margin-top:8px">${icon('pencil')}프로필 고치기</button>
+<h3>멘토링 피드백</h3>${fbs.length ? `<ul class="pts">${fbs.map(e => `<li>${esc(dLabel(e.d))} · ${esc(e.mission)} → ${esc(fbText(e.fb))}</li>`).join('')}</ul>` : '<p class="muted small">아직 없어요.</p>'}`;
+    det.open = open;
+  }
+};
+function renderChat() {
+  const el = $('[data-sec="chat"]'); if (!el) return;
+  const msgs = S.chat[S.cid] || [];
+  el.innerHTML = msgs.map((m, i) => (m.alerts && m.alerts.length ? m.alerts.map(alertHtml).join('') : '') + `<div class="msg ${m.role === 'user' ? 'me' : 'ai'}${m.think ? ' think' : ''}" data-i="${i}">${esc(m.think && !m.content ? '토리가 생각하는 중…' : m.content)}</div>`).join('');
+}
+
+/* ----- 돌봄 ----- */
+VIEWS.care = {
+  mount(main) {
+    const m = me();
+    if (m.role === 'partner') {
+      main.innerHTML = `<section class="card"><h2>${icon('care')}${esc(m.name)}의 돌봄</h2><p class="muted" style="margin:0 0 10px">${esc(schedTxt(m.p))}</p><div class="seg" data-sec="seg"></div></section><div class="col" data-sec="pbody"></div>
+<section class="card who"><h2>${icon('user')}사용하는 사람 바꾸기</h2><div class="chips" data-sec="who"></div></section>`;
+    } else {
+      main.innerHTML = `<section class="card who"><h2>${icon('user')}지금 사용하는 사람</h2><div class="chips" data-sec="who"></div><p class="muted small" style="margin:8px 0 0">이 기기에서 누가 기록하는지 골라요. 기록에 이름이 함께 남아요.</p></section>
+<section class="card"><h2>${icon('care')}함께하는 돌봄<button class="btn primary sm h2act" data-act="partner-new">${icon('plus')}추가</button></h2><div data-sec="plist"></div></section>
+<section class="card"><h2>${icon('users')}가족·선생님 초대</h2>${TRIAL ? '<p class="muted" style="margin:0">' + (NOLOGIN ? '로그인 없는 시험판은 기록이 이 기기에만 저장돼서,' : '시험판에서는 기록이 계정마다 따로 저장돼서,') + ' 다른 사람을 초대해도 내 기록은 보이지 않아요. 돌봄 파트너 기능은 위에서 파트너를 추가한 뒤 이 화면의 "지금 사용하는 사람"에서 이름을 바꿔 가며 시험해 보세요.</p>' : '<p class="muted" style="margin:0 0 10px">공유 버튼으로 함께 쓸 사람을 초대해요. 기록까지 하려면 편집 권한이 필요해요. 초대받은 사람은 돌봄 탭에서 자기 이름을 고르면 돼요.</p><claude-share></claude-share>'}</section>`;
+    }
+  },
+  refresh(main) {
+    const m = me();
+    const ps = Object.entries(Store.data.partners).map(([id, p]) => ({ ...p, id })).filter(p => p && p.name && !p.del);
+    sec(main, 'who').innerHTML = `<button class="chip" data-act="who" data-v="" aria-pressed="${m.role === 'parent'}">${icon('heart')}${esc(parentName())}</button>` + ps.map(p => `<button class="chip" data-act="who" data-v="${esc(p.id)}" aria-pressed="${m.pid === p.id}">${esc(p.name)} <span class="small">${esc(p.role || '')}</span></button>`).join('');
+    if (m.role === 'partner') return careForPartner(main, m);
+    const kn = Object.fromEntries(kids().map(c => [c.id, c.name]));
+    sec(main, 'plist').innerHTML = ps.length ? `<div class="plist">${ps.map(p => `<div class="pitem"><span class="av">${esc(p.name.slice(0, 1))}</span><div class="grow"><b>${esc(p.name)}</b> <span class="muted small">${esc(p.role || '')} · ${esc((p.kids || []).map(k => kn[k]).filter(Boolean).join(', '))}</span><div class="muted small">${esc(schedTxt(p))}</div>${p.req && p.req.text ? `<div class="small">전달 요청: ${esc(p.req.text)}</div>` : ''}${p.lastEnd ? `<div class="muted small">마지막 돌봄 마침 ${esc(dLabel(dkey(p.lastEnd)))} ${hm(p.lastEnd)}${p.lastNote && p.lastNote.text ? ' · 남긴 말: ' + esc(p.lastNote.text) : ''}</div>` : ''}<div class="row" style="margin-top:6px"><button class="btn sm" data-act="partner-req" data-id="${esc(p.id)}">전달 요청</button><button class="btn sm ghost" data-act="partner-edit" data-id="${esc(p.id)}">${icon('pencil')}고치기</button></div></div><span class="badge ${partnerActive(p) ? 'on' : 'off'}">${partnerActive(p) ? '오늘 돌봄' : '일정 외'}</span></div>`).join('')}</div>`
+      : `<p class="muted" style="margin:0">할머니, 아빠, 산후관리사, 아이돌보미처럼 함께 돌보는 사람을 추가해 보세요. 돌봄 기간에만 기록할 수 있고, 들어올 때 모닝 브리핑을 볼 수 있어요.</p>`;
+  }
+};
+function briefWindow(p) { const now = Date.now(); let since = p.lastEnd || now - DAY; since = Math.max(since, now - 2 * DAY); return since; }
+function careForPartner(main, m) {
+  const p = m.p; const segs = [['brief', '모닝 브리핑'], ['log', '돌봄 기록'], ['report', '리포트']];
+  sec(main, 'seg').innerHTML = segs.map(([v, l]) => `<button data-act="seg" data-v="${v}" aria-pressed="${S.careSeg === v}">${l}</button>`).join('');
+  const body = sec(main, 'pbody'); const ks = kids().filter(c => (p.kids || []).includes(c.id));
+  if (S.careSeg === 'brief') {
+    const since = briefWindow(p); const c = ks.find(x => x.id === S.cid) || ks[0];
+    let h = `<section class="card"><h2>${icon('sun')}모닝 브리핑<span class="sub">${esc(dLabel(dkey(since)))} ${hm(since)} 이후</span></h2>`;
+    if (p.req && p.req.text) h += `<div class="mission" style="margin:0 0 12px"><b>${esc(parentName())}의 전달 요청</b>${esc(p.req.text)}</div>`;
+    if (c) {
+      const all = recordsOf(c.id); const rs = all.filter(r => r.t >= since);
+      const last = ks2 => all.find(r => ks2.includes(r.k));
+      const lf = last(['formula', 'breast']), ld = last(['pee', 'poo']), lm = last(['med', 'supp']);
+      const ss = sleepSessions(c.id); const lw = all.find(r => r.k === 'wake' || r.k === 'sleep');
+      const state = ss.ongoing ? `${hm(ss.ongoing)}부터 자는 중` : lw && lw.k === 'wake' ? `${hm(lw.t)}부터 깨어 있어요` : '';
+      const st = statsOf(rs, c.id);
+      const tile = (l, v) => `<div class="stat"><div class="l">${l}</div><div class="v${v ? '' : ' none'}">${v ? esc(v) : '미기록'}</div></div>`;
+      const night = rs.filter(r => { const hh = new Date(r.t).getHours(); return hh >= 21 || hh < 7; });
+      const special = rs.filter(r => ['temp', 'med', 'supp', 'hospital', 'observe', 'memo', 'emotion'].includes(r.k) || r.note || (r.v && r.v.state && r.v.state !== '보통'));
+      h += `<h3>${esc(c.name)} · ${esc(ageOf(c.birth).label)}${ks.length > 1 ? ` <span class="muted small">(다른 아이는 위에서 골라요)</span>` : ''}</h3>${recordAlerts(c.id, c).map(alertHtml).join('')}
+<div class="bgrid">${tile('마지막 수유', lf ? hm(lf.t) + (desc({ k: lf.k, v: lf.v, note: '' }) ? ' · ' + desc({ k: lf.k, v: lf.v, note: '' }) : '') : '')}${tile('이 기간 수면', st.sleepMin >= 1 ? durTxt(st.sleepMin) : '')}${tile('마지막 기저귀', ld ? hm(ld.t) + ' · ' + ITEMS[ld.k].n : '')}${tile('지금 상태', state)}${tile('마지막 투약', lm ? hm(lm.t) + ' · ' + (desc({ k: lm.k, v: lm.v, note: '' }) || ITEMS[lm.k].n) : '')}${tile('이 기간 기록', rs.length ? rs.length + '건' : '')}</div>`;
+      if (night.length) h += `<p class="small" style="margin:10px 0 2px"><b>밤사이 기록</b></p><ul class="tl">${night.slice(0, 12).map(recLi).join('')}</ul>`;
+      h += special.length ? `<p class="small" style="margin:10px 0 2px"><b>건강·특이사항</b></p><ul class="tl">${special.slice(0, 10).map(recLi).join('')}</ul>` : `<p class="muted small" style="margin:10px 0 0">건강·특이사항 기록 없음(미기록)</p>`;
+      const br = toriList(c.id).find(e => e.kind === 'brief' && e.d === todayKey() && e.by && e.by.pid === m.pid);
+      h += br ? `<div class="watch" style="margin-top:12px"><b>토리 브리핑</b><div class="reportbox">${esc(br.text)}</div></div>` : `<button class="btn block" style="margin-top:12px" data-act="brief-ai" ${aiOff() || S.busy.brief ? 'disabled' : ''}>${icon('sparkles')}${S.busy.brief ? '토리가 정리하는 중…' : '토리에게 브리핑 정리 받기'}</button>${aiOff() ? `<p class="hint">${esc(aiOffTxt())}</p>` : ''}`;
+    }
+    const started = p.lastStart && dkey(p.lastStart) === todayKey();
+    h += started ? `<div class="fbdone">${icon('heart')}${hm(p.lastStart)}에 브리핑을 확인하고 돌봄을 시작했어요</div>` : `<button class="btn primary block" style="margin-top:12px" data-act="care-start" ${partnerActive(p) ? '' : 'disabled'}>브리핑 확인 · 돌봄 시작</button>`;
+    body.innerHTML = h + '</section>';
+  } else if (S.careSeg === 'log') {
+    const c = child(); const mine = recordsOf(S.cid).filter(r => dkey(r.t) === todayKey() && r.by && r.by.pid === m.pid);
+    body.innerHTML = `<section class="card"><h2>${icon('plus')}${esc(c.name)} 기록하기</h2>${quickHtml(S.cid)}</section><section class="card"><h2>${icon('clock')}오늘 내가 남긴 기록</h2>${mine.length ? `<ul class="tl">${mine.map(recLi).join('')}</ul>` : '<p class="muted" style="margin:0">아직 없어요.</p>'}</section>`;
+  } else {
+    const start = keyToDate(todayKey()).getTime();
+    let h = `<section class="card"><h2>${icon('chart')}오늘 돌봄 리포트</h2>`;
+    for (const c of ks) { const rs = recordsOf(c.id).filter(r => r.t >= start && r.by && r.by.pid === m.pid); h += `<h3>${esc(c.name)}</h3><p style="margin:4px 0">${rs.length ? esc(statLine(statsOf(rs, c.id))) + ` · 기록 ${rs.length}건` : '오늘 남긴 기록이 없어요.'}</p>`; }
+    h += p.lastEnd && dkey(p.lastEnd) === todayKey() ? `<div class="fbdone">${icon('heart')}${hm(p.lastEnd)}에 오늘 돌봄을 마쳤어요</div>` : '';
+    h += `<button class="btn coral block" style="margin-top:12px" data-act="care-end">돌봄 마치기</button><p class="hint">마치면 다음 브리핑은 이 시각 이후 기록부터 보여 드려요.</p></section>`;
+    body.innerHTML = h;
+  }
+}
+function statsOf(rs, cid) {
+  const s = { n: rs.length, feed: 0, formulaMl: 0, food: 0, pee: 0, poo: 0, maxTemp: null, med: 0, sleepMin: 0 };
+  for (const r of rs) { const v = r.v || {}; if (r.k === 'breast' || r.k === 'formula') s.feed++; if (r.k === 'formula') s.formulaMl += Number(v.ml) || 0; if (['babyfood', 'meal', 'snack'].includes(r.k)) s.food++; if (r.k === 'pee') s.pee++; if (r.k === 'poo') s.poo++; if (r.k === 'temp' && v.c != null) s.maxTemp = Math.max(s.maxTemp ?? 0, Number(v.c)); if (r.k === 'med' || r.k === 'supp') s.med++; }
+  if (rs.length) { const a = Math.min(...rs.map(r => r.t)), b = Date.now(); const { out, ongoing } = sleepSessions(cid); for (const [x, y] of ongoing ? out.concat([[ongoing, b]]) : out) { const u = Math.max(x, a), w = Math.min(y, b); if (w > u) s.sleepMin += (w - u) / 60000; } }
+  return s;
+}
+
+/* ----- 리포트 ----- */
+const METRICS = { feed: ['수유', s => s.feed, '회', s => s.hasFeed], ml: ['분유량', s => s.formulaMl, 'ml', s => s.formula > 0], sleep: ['수면', s => Math.round(s.sleepMin / 6) / 10, '시간', s => s.hasSleep || s.sleepMin > 0], food: ['식사·간식', s => s.food, '회', s => s.hasFood], diaper: ['배변', s => s.pee + s.poo, '회', s => s.hasDiaper] };
+VIEWS.report = {
+  mount(main) {
+    main.innerHTML = `<section class="card"><div class="row"><button class="iconbtn" data-act="rep-prev" aria-label="이전 날">${icon('left')}</button><b class="grow" style="text-align:center;font-family:var(--title);font-weight:400;font-size:20px" data-sec="repdate"></b><button class="iconbtn" data-act="rep-next" aria-label="다음 날">${icon('right')}</button></div></section>
+<section class="card" data-sec="repstats"></section>
+<section class="card tori" data-sec="reptori"></section>
+<section class="card"><h2>${icon('chart')}최근 7일</h2><div class="chips" data-sec="metrics"></div><div data-sec="bars"></div></section>
+<section class="card" data-sec="mhist"></section>
+<p class="disc">${esc(DISCLAIMER)}<br>${esc(SOURCES)}</p>`;
+  },
+  refresh(main) {
+    const tk = todayKey(); if (!S.repDate || S.repDate > tk) S.repDate = tk; const k = S.repDate; const cid = S.cid;
+    sec(main, 'repdate').textContent = dLabel(k);
+    const rs = recsOnDay(cid, k);
+    sec(main, 'repstats').innerHTML = summaryHtml(cid, k, '하루 요약') + (rs.length ? `<details style="margin-top:8px"><summary>기록 ${rs.length}건 보기</summary><ul class="tl">${rs.map(recLi).join('')}</ul></details>` : '');
+    const rep = toriList(cid).find(e => e.kind === 'report' && e.d === k); const busy = S.busy['r' + cid + k];
+    const streaming = S.streamRep && S.streamRep.k === k && S.streamRep.cid === cid;
+    sec(main, 'reptori').innerHTML = `<div class="torihead"><span class="toriav">${icon('sparkles')}</span><div class="grow"><b>토리 하루 정리</b><span class="muted small">이날 기록을 보고 정리하고 내일 방향을 제안해요</span></div></div>` +
+      (streaming ? `<div class="reportbox">${esc(S.streamRep.text || '토리가 정리하는 중…')}</div>`
+        : rep ? `<div class="reportbox">${esc(rep.text)}</div><button class="btn ghost sm" style="margin-top:8px" data-act="report-ai" ${aiOff() ? 'disabled' : ''}>${icon('sparkles')}다시 정리</button>`
+          : `<button class="btn primary block" data-act="report-ai" ${aiOff() || busy || !rs.length ? 'disabled' : ''}>${icon('sparkles')}${busy ? '토리가 정리하는 중…' : '하루 정리 받기'}</button>${!rs.length ? '<p class="hint">이날 기록이 있어야 정리할 수 있어요.</p>' : aiOff() ? `<p class="hint">${esc(aiOffTxt())}</p>` : ''}`);
+    sec(main, 'metrics').innerHTML = Object.entries(METRICS).map(([key, [l]]) => `<button class="chip" data-act="metric" data-v="${key}" aria-pressed="${S.repMetric === key}">${l}</button>`).join('');
+    const [, fn, unit, has] = METRICS[S.repMetric]; const vals = []; for (let i = 6; i >= 0; i--) { const d = addDays(k, -i); const st = dayStats(cid, d); vals.push([d, has(st) ? fn(st) : null]); }
+    const mx = Math.max(1, ...vals.map(v => v[1] || 0));
+    sec(main, 'bars').innerHTML = `<div class="bars" role="img" aria-label="최근 7일 ${METRICS[S.repMetric][0]}">${vals.map(([d, v]) => v == null ? `<div class="b"><span class="n none">미기록</span><div class="bar none"></div><span class="d">${keyToDate(d).getDate()}일</span></div>` : `<div class="b"><span class="n">${v}</span><div class="bar${d === k ? ' today' : ''}" style="height:${Math.max(2, Math.round(v / mx * 80))}%"></div><span class="d">${keyToDate(d).getDate()}일</span></div>`).join('')}</div><p class="disc" style="margin:6px 0 0">단위: ${unit} · 점선은 기록이 없는 날(미기록)이에요</p>`;
+    const hist = toriList(cid).filter(e => e.kind === 'daily').slice(0, 7);
+    sec(main, 'mhist').innerHTML = `<h2>${icon('heart')}토리 멘토링 기록</h2>` + (hist.length ? `<ul class="tl">${hist.map(e => `<li><span class="t">${esc(dLabel(e.d).replace(/ \(.\)/, ''))}</span><span class="what"><b>${esc(e.mission || '미션 없음')}</b><div class="d">${esc(fbText(e.fb))}</div></span></li>`).join('')}</ul>` : '<p class="muted" style="margin:0">아직 멘토링 기록이 없어요.</p>');
+  }
+};
+
+/* ----- 처음 시작 ----- */
+function mountOnboarding(main) {
+  main.innerHTML = `<section class="card onb"><img class="hero" src="${HERO}" alt="엄마와 아기"><h1>토리야</h1><p class="lead">우리 아이의 일상을 기억하고, 성장을 이해하며,<br>부모에게 맞춤형 육아 방향을 제안하는 AI 육아 동반자</p>
+<form id="onb" novalidate>
+<div class="field"><span class="lab">저는 아이의</span><div class="chips" data-chips="pn"><button type="button" class="chip" data-v="엄마" aria-pressed="true">엄마</button><button type="button" class="chip" data-v="아빠" aria-pressed="false">아빠</button></div></div>
+${kidFields({})}
+<button class="btn primary block" type="submit">시작하기</button></form>
+<p class="disc" style="margin-top:12px">아이를 더 추가하는 건 시작한 뒤에 할 수 있어요. ${esc(DISCLAIMER)}</p></section>`;
+}
+function kidFields(c) {
+  const pf = c.profile || {};
+  return `<div class="field"><label for="k-name">아이 이름(애칭)</label><input type="text" id="k-name" maxlength="20" value="${esc(c.name || '')}" placeholder="예: 지우" autocomplete="off"></div>
+<div class="field"><label for="k-birth">생년월일</label><input type="date" id="k-birth" value="${esc(c.birth || '')}" max="${addDays(todayKey(), 300)}"></div>
+<div class="field"><span class="lab">성별 (선택)</span><div class="chips" data-chips="sex">${['여아', '남아'].map(v => `<button type="button" class="chip" data-v="${v}" aria-pressed="${c.sex === v}">${v}</button>`).join('')}</div></div>
+<div class="field"><span class="lab">먹는 방식 (돌 전 아기)</span><div class="chips" data-chips="feeding">${Object.entries(FEEDING).map(([k, v]) => `<button type="button" class="chip" data-v="${k}" aria-pressed="${c.feeding === k}">${v}</button>`).join('')}</div></div>
+<details class="field"><summary>육아 프로필 (토리가 기억해요 · 선택)</summary>
+${[['likes', '좋아하는 것 (음식·놀이)', '예: 바나나, 블록 놀이'], ['dislikes', '싫어하는 것', '예: 브로콜리, 머리 감기'], ['temperament', '성향', '예: 낯가림이 있고 조심스러워요'], ['habits', '생활 습관', '예: 9시에 자고 7시에 일어나요'], ['allergy', '알레르기·주의할 점', '예: 달걀 알레르기'], ['worries', '요즘 육아 고민', '예: 밤에 자주 깨요'], ['goals', '바꾸고 싶은 점·목표', '예: 혼자 잠들기']].map(([k, l, ph]) => `<div class="field" style="margin:8px 0 0"><label for="pf-${k}">${l}</label><input type="text" id="pf-${k}" maxlength="120" value="${esc(pf[k] || '')}" placeholder="${esc(ph)}"></div>`).join('')}
+</details>`;
+}
+
+/* ===== 시트·알림 ===== */
+let sheetEl = null, toastT = 0;
+function openSheet(html) {
+  closeSheet();
+  const scrim = document.createElement('div'); scrim.className = 'scrim';
+  scrim.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div>`;
+  scrim.addEventListener('click', e => { if (e.target === scrim) closeSheet(); });
+  $('#overlay').appendChild(scrim); sheetEl = scrim.firstElementChild; sheetEl._ctx = {};
+  return sheetEl;
+}
+function closeSheet() { const s = $('#overlay .scrim'); if (s) s.remove(); sheetEl = null; }
+function toast(msg, undo) {
+  const o = $('#toast'); clearTimeout(toastT); o.innerHTML = ''; o.className = 'toast' + (undo ? '' : ' noact');
+  const sp = document.createElement('span'); sp.textContent = msg; o.appendChild(sp);
+  if (undo) { const b = document.createElement('button'); b.textContent = '되돌리기'; b.onclick = () => { o.hidden = true; undo(); }; o.appendChild(b); }
+  o.hidden = false; toastT = setTimeout(() => { o.hidden = true; }, undo ? 7000 : 3800);
+}
+function showAlerts(al) {
+  openSheet(`<h2>${icon('alert')}${esc(LV_TITLE[al[0].lv] || '꼭 확인해 주세요')}</h2><div class="col">${al.map(alertHtml).join('')}</div><p class="alertfoot">기록은 저장했어요. ${esc(DISCLAIMER)}</p><div class="sheetfoot"><button class="btn primary" data-act="close">안내 확인했어요</button></div><p class="disc" style="margin:10px 0 0">안내를 확인해도 건강 기록과 이 안내는 홈 화면에 그대로 남아요.</p><p class="disc">${esc(SOURCES)}</p>`);
+}
+function formErr(root, msg) {
+  let p = root.querySelector('[data-err]');
+  if (!p) { p = document.createElement('p'); p.className = 'needtxt'; p.setAttribute('data-err', ''); p.setAttribute('role', 'alert'); const foot = root.querySelector('.sheetfoot') || root.querySelector('[type=submit]') || root.querySelector('[data-act="psave"]'); foot.parentNode.insertBefore(p, foot); }
+  p.textContent = msg;
+}
+const chipVal = (r, n) => { const b = r.querySelector(`[data-chips="${n}"] .chip[aria-pressed="true"]`); return b ? b.dataset.v : null; };
+const numVal = (r, id) => { const el = r.querySelector('#' + id); if (!el || el.value === '') return null; const n = Number(el.value); return isFinite(n) ? n : null; };
+const txtVal = (r, id) => { const el = r.querySelector('#' + id); return el ? el.value.trim() : ''; };
+const chipsHtml = (name, opts, cur) => `<div class="chips" data-chips="${name}">${opts.map(o => `<button type="button" class="chip" data-v="${esc(o)}" aria-pressed="${cur === o}">${esc(o)}</button>`).join('')}</div>`;
+const parentOnly = () => { if (me().role === 'parent') return true; toast(`이 설정은 ${parentName()}만 바꿀 수 있어요.`); return false; };
+
+/* ===== 기록 남기기 ===== */
+function startRecord(k) {
+  const cid = S.cid; const cw = canWrite(cid); if (!cw.ok) return toast(cw.why);
+  const it = ITEMS[k];
+  openSheet(`<h2><span class="ic g-${it.g}">${icon(it.ic)}</span>${esc(it.n)}</h2><p class="muted" style="margin:0 0 12px">언제였나요?</p>
+<div class="when"><button class="btn primary" data-act="when-now" data-k="${k}">지금 (${hm(Date.now())})</button><button class="btn" data-act="when-set" data-k="${k}">${icon('clock')}시간 설정</button></div>
+<p class="hint">${it.quick ? '지금을 누르면 바로 저장돼요. 잘못 눌렀으면 되돌리기를 누르세요.' : '시간을 고른 뒤 자세한 내용을 적어요.'}</p>`);
+}
+function timeSheet(k) {
+  const it = ITEMS[k]; const t0 = Date.now();
+  openSheet(`<h2><span class="ic g-${it.g}">${icon(it.ic)}</span>${esc(it.n)} · 시간 설정</h2>
+<div class="field"><span class="lab">날짜</span><div class="chips" data-chips="day"><button type="button" class="chip" data-v="0" aria-pressed="true">오늘</button><button type="button" class="chip" data-v="-1" aria-pressed="false">어제</button></div></div>
+<div class="field"><label for="f-time">시각</label><input type="time" id="f-time" value="${hm(t0)}"></div>
+<div class="chips" style="margin-bottom:14px">${[5, 10, 15, 30, 60].map(m => `<button type="button" class="chip" data-act="ago" data-m="${m}">${m < 60 ? m + '분 전' : '1시간 전'}</button>`).join('')}</div>
+<div class="sheetfoot"><button class="btn" data-act="close">취소</button><button class="btn primary" data-act="time-next" data-k="${k}">${it.quick ? '저장' : '다음'}</button></div>`);
+}
+function readDT(sh) {
+  const tm = sh.querySelector('#f-time'); if (!tm || !/^\d{1,2}:\d{2}/.test(tm.value)) return null;
+  const [h, m] = tm.value.split(':').map(Number);
+  let base; const dt = sh.querySelector('#f-date');
+  if (dt) { if (!dt.value) return null; base = keyToDate(dt.value); }
+  else { base = keyToDate(todayKey()); const off = Number(chipVal(sh, 'day') || 0); base = new Date(base.getTime() + off * DAY + 3600000); base.setHours(0, 0, 0, 0); }
+  base.setHours(h, m, 0, 0); return base.getTime();
+}
+function fieldsHtml(k, v, note) {
+  const it = ITEMS[k];
+  switch (it.f) {
+    case 'breast': return `<div class="field"><span class="lab">어느 쪽 (선택)</span>${chipsHtml('side', SIDES, v.side)}</div><div class="field"><label for="f-min">먹인 시간 (분, 선택)</label><input type="number" id="f-min" inputmode="numeric" min="0" max="180" value="${v.min ?? ''}"></div>`;
+    case 'amount': return `<div class="field"><label for="f-ml">양${it.req ? '' : ' (선택)'}</label><div class="unit"><input type="number" id="f-ml" inputmode="numeric" min="0" max="2000" step="5" value="${v.ml ?? ''}"><span>ml</span></div><div class="chips">${[-20, -10, 10, 20].map(d => `<button type="button" class="chip" data-act="bump" data-d="${d}">${d > 0 ? '+' : ''}${d}</button>`).join('')}</div></div>`;
+    case 'food': return `<div class="field"><span class="lab">먹은 양 (선택)</span>${chipsHtml('amt', AMT, v.amt)}</div><div class="field"><label for="f-food">무엇을 먹었나요? (선택)</label><input type="text" id="f-food" maxlength="80" value="${esc(v.food || '')}" placeholder="예: 소고기 애호박죽"></div>`;
+    case 'poo': return `<div class="field"><span class="lab">상태 (선택)</span>${chipsHtml('state', POO, v.state)}</div>`;
+    case 'temp': return `<div class="field"><label for="f-c">체온</label><div class="unit"><input type="number" id="f-c" inputmode="decimal" min="34" max="43" step="0.1" value="${v.c ?? ''}"><span>℃</span></div></div><div class="field"><span class="lab">잰 곳</span>${chipsHtml('site', SITES, v.site)}</div>`;
+    case 'med': return `<div class="field"><label for="f-name">이름</label><input type="text" id="f-name" maxlength="60" value="${esc(v.name || '')}" placeholder="${k === 'supp' ? '예: 비타민D' : '예: 해열제'}"></div><div class="field"><label for="f-dose">양 (선택)</label><input type="text" id="f-dose" maxlength="40" value="${esc(v.dose || '')}" placeholder="예: 5ml"></div>`;
+    case 'growth': return `<div class="row" style="gap:8px;margin-bottom:14px;align-items:flex-start">${[['h', '키', 'cm'], ['w', '몸무게', 'kg'], ['head', '머리둘레', 'cm']].map(([f, l, u]) => `<div class="field grow" style="margin:0;min-width:90px"><label for="f-${f}">${l} (${u})</label><input type="number" id="f-${f}" inputmode="decimal" step="0.1" min="0" value="${v[f] ?? ''}"></div>`).join('')}</div>`;
+    case 'minutes': return `<div class="field"><label for="f-min">시간 (분, 선택)</label><input type="number" id="f-min" inputmode="numeric" min="0" max="600" value="${v.min ?? ''}"></div>`;
+    case 'mood': return `<div class="field"><span class="lab">기분</span>${chipsHtml('m', MOOD, v.m)}</div>`;
+    case 'text': return `<div class="field"><label for="f-note">내용</label><textarea class="in" id="f-note" maxlength="500" placeholder="${k === 'observe' ? '예: 오늘 처음으로 뒤집기를 했어요' : '자유롭게 적어 주세요'}">${esc(note || '')}</textarea></div>`;
+    default: return '';
+  }
+}
+function readFields(sh, k) {
+  const it = ITEMS[k]; const v = {}; let miss = null;
+  switch (it.f) {
+    case 'breast': v.side = chipVal(sh, 'side'); v.min = numVal(sh, 'f-min'); break;
+    case 'amount': v.ml = numVal(sh, 'f-ml'); if (it.req && !(v.ml > 0)) miss = '양을 적어 주세요.'; break;
+    case 'food': v.amt = chipVal(sh, 'amt'); v.food = txtVal(sh, 'f-food'); break;
+    case 'poo': v.state = chipVal(sh, 'state'); break;
+    case 'temp': v.c = numVal(sh, 'f-c'); v.site = chipVal(sh, 'site'); if (v.c == null) miss = '체온을 적어 주세요.'; else if (v.c < 34 || v.c > 43) miss = '체온을 다시 확인해 주세요 (34~43℃).'; break;
+    case 'med': v.name = txtVal(sh, 'f-name'); v.dose = txtVal(sh, 'f-dose'); if (!v.name) miss = '이름을 적어 주세요.'; break;
+    case 'growth': v.h = numVal(sh, 'f-h'); v.w = numVal(sh, 'f-w'); v.head = numVal(sh, 'f-head'); if (v.h == null && v.w == null && v.head == null) miss = '하나 이상 적어 주세요.'; break;
+    case 'minutes': v.min = numVal(sh, 'f-min'); break;
+    case 'mood': v.m = chipVal(sh, 'm'); if (!v.m) miss = '기분을 골라 주세요.'; break;
+  }
+  const note = txtVal(sh, 'f-note');
+  if (it.f === 'text' && !note) miss = '내용을 적어 주세요.';
+  for (const key of Object.keys(v)) if (v[key] === '' || v[key] === undefined) v[key] = null;
+  return { v, note, miss };
+}
+function detailSheet(k, rec, edit, cid = S.cid) {
+  const it = ITEMS[k]; const pre = { ...(rec.v || {}) }; let hint = '';
+  if (!edit) {
+    const last = recordsOf(cid).find(r => r.k === k); const lv = (last && last.v) || {};
+    if (it.f === 'amount' && pre.ml == null && lv.ml) { pre.ml = lv.ml; hint = `지난번 ${lv.ml}ml를 미리 넣어 두었어요. 맞는지 확인하고 저장해 주세요.`; }
+    if (it.f === 'temp' && !pre.site && lv.site) pre.site = lv.site;
+    if (it.f === 'med' && !pre.name && lv.name) { pre.name = lv.name; if (!pre.dose && lv.dose) pre.dose = lv.dose; hint = '지난번 내용을 미리 넣어 두었어요. 맞는지 확인하고 저장해 주세요.'; }
+  }
+  if (it.f === 'temp' && !pre.site) pre.site = '겨드랑이';
+  const cw = canWrite(cid);
+  const sh = openSheet(`<h2><span class="ic g-${it.g}">${icon(it.ic)}</span>${edit ? '기록 고치기 · ' : ''}${esc(it.n)}</h2>
+<fieldset ${cw.ok ? '' : 'disabled'}>
+<div class="row" style="margin-bottom:14px"><input type="date" id="f-date" aria-label="날짜" value="${dkey(rec.t)}" max="${todayKey()}" style="flex:1.2;width:auto"><input type="time" id="f-time" aria-label="시각" value="${hm(rec.t)}" style="flex:1;width:auto"></div>
+${fieldsHtml(k, pre, rec.note)}
+${rec.v && rec.v.photo && canSeePhoto(rec) ? `<img class="pphoto" data-photo="${esc(rec.v.photo)}" alt="기록 사진">` : ''}
+${it.f !== 'text' ? `<div class="field"><label for="f-note">메모 (선택)</label><input type="text" id="f-note" maxlength="200" value="${esc(rec.note || '')}"></div>` : ''}
+${hint ? `<p class="hint" style="margin:-6px 0 12px">${esc(hint)}</p>` : ''}
+${edit && rec.by && rec.by.name ? `<p class="muted small">기록한 사람: ${esc(rec.by.name)}${rec.edited && rec.edited.by ? ' · 고친 사람: ' + esc(rec.edited.by.name) : ''}</p>` : ''}
+</fieldset>
+<div class="sheetfoot">${edit ? `<button class="btn danger" data-act="del" ${cw.ok ? '' : 'disabled'}>${icon('trash')}지우기</button>` : `<button class="btn" data-act="close">취소</button>`}<button class="btn primary" data-act="save" ${cw.ok ? '' : 'disabled'}>저장</button></div>
+${cw.ok ? '' : `<p class="hint">${esc(cw.why)}</p>`}`);
+  sh._ctx = { k, edit, rec, cid };
+  hydratePhotos(sh);
+}
+async function saveRecord(cid, r) {
+  const id = r.id || uid(); const d = dkey(r.t); const day = cid + '_' + d;
+  const body = { k: r.k, t: r.t, v: r.v || {}, note: r.note || '', by: r.by || byMe(), src: r.src || 'tap', at: Date.now(), del: false };
+  await Store.merge('days', day, { c: cid, d, items: { [id]: body } });
+  return { id, day };
+}
+const setDel = (cid, day, id, del) => Store.merge('days', day, { c: cid, d: day.slice(-10), items: { [id]: { del, at: Date.now() } } });
+function afterAlerts(k, v, note, ch) {
+  const a = [];
+  if (k === 'temp') { const x = tempAlert(Number(v.c), v.site, ch); if (x) a.push(x); }
+  if (k === 'poo' && v.state === '피가 보임') a.push({ lv: 'clinic', t: '변에 피가 보여요', d: '소아청소년과 진료를 받으세요.' });
+  a.push(...textAlerts(note, ch).filter(x => x.lv !== 'watch'));
+  return sortAlerts(a);
+}
+async function doSave(k, t, v, note, src = 'tap') {
+  const cid = S.cid; const ch = child();
+  try {
+    const { id, day } = await saveRecord(cid, { k, t, v, note, src });
+    const al = afterAlerts(k, v, note, ch);
+    if (al.length) showAlerts(al);
+    else { const d = desc({ k, v, note: '' }); toast(`${ch ? ch.name + ' · ' : ''}${hm(t)} ${ITEMS[k].n}${d ? ' ' + d : ''} 기록했어요`, () => setDel(cid, day, id, true).then(() => { if (v && v.photo) Photos.remove(v.photo); toast('되돌렸어요'); }, e => toast(saveErr(e)))); }
+  } catch (e) { toast(saveErr(e)); }
+}
+async function onSave() {
+  const sh = sheetEl; const { k, edit, rec, cid } = sh._ctx; const f = readFields(sh, k);
+  if (f.miss) return formErr(sh, f.miss);
+  const t = readDT(sh); if (t == null) return formErr(sh, '날짜와 시각을 확인해 주세요.');
+  if (t > Date.now() + 60000) return formErr(sh, '지금보다 뒤의 시각은 기록할 수 없어요.');
+  if (edit && rec.v && rec.v.photo) f.v.photo = rec.v.photo;
+  closeSheet();
+  if (!edit) return doSave(k, t, f.v, f.note);
+  const newDay = cid + '_' + dkey(t);
+  try {
+    if (newDay === rec.day) await Store.merge('days', rec.day, { c: cid, d: dkey(t), items: { [rec.id]: { k, t, v: f.v, note: f.note, edited: { by: byMe(), at: Date.now() } } } });
+    else { await saveRecord(cid, { k, t, v: f.v, note: f.note, id: rec.id, by: rec.by, src: rec.src }); await setDel(cid, rec.day, rec.id, true); }
+    const al = afterAlerts(k, f.v, f.note, Store.data.children[cid]);
+    if (al.length) showAlerts(al); else toast('기록을 고쳤어요');
+  } catch (e) { toast(saveErr(e)); }
+}
+function openEdit(day, id) {
+  const d = Store.data.days[day]; if (!d) return; const cid = d.c;
+  const r = recordsOf(cid).find(x => x.id === id && x.day === day); if (!r) return;
+  detailSheet(r.k, r, true, cid);
+}
+async function onDel(b) {
+  if (!b.dataset.armed) { b.dataset.armed = '1'; b.innerHTML = '한 번 더 누르면 지워요'; b.classList.add('solid'); return; }
+  const { rec, cid } = sheetEl._ctx; closeSheet();
+  const pid = rec.v && rec.v.photo; if (pid) setTimeout(() => { const d = Store.data.days[rec.day]; const x = d && d.items && d.items[rec.id]; if (x && x.del) Photos.remove(pid); }, 9000);
+  try { await setDel(cid, rec.day, rec.id, true); toast('기록을 지웠어요', () => setDel(cid, rec.day, rec.id, false).then(() => toast('되살렸어요'), e => toast(saveErr(e)))); }
+  catch (e) { toast(saveErr(e)); }
+}
+/* ===== 홈 간편 기록 칸 ===== */
+function renderPanel(scroll) {
+  const pe = $('#rpanel'); if (!pe) return;
+  pe.innerHTML = panelHtml();
+  $$('.tile').forEach(t => t.setAttribute('aria-pressed', String(!!(S.panel && S.panel.tile === t.dataset.t))));
+  if (scroll && S.panel) pe.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function openTile(id) {
+  const cw = canWrite(S.cid); if (!cw.ok) return toast(cw.why);
+  stopDict();
+  if (S.panel && S.panel.tile === id) { S.panel = null; return renderPanel(); }
+  const t = findTile(id); if (!t) return;
+  let k = t.ks[0];
+  if (id === 'T_sleep' && t.ks.includes('wake') && t.ks.includes('sleep')) k = sleepSessions(S.cid).ongoing ? 'wake' : 'sleep';
+  S.panel = { tile: id, k, when: 'now', photo: null };
+  renderPanel(true);
+}
+function panelChip(group, v) {
+  const P = S.panel; const pe = $('#rpanel'); if (!P || !pe) return;
+  if (group === 'pwhen') { P.when = v; const pt = pe.querySelector('.ptime'); if (pt) pt.hidden = v !== 'set'; return; }
+  if (group === 'sub' && v !== P.k && ITEMS[v]) {
+    const note = txtVal(pe, 'f-note'); const tm = pe.querySelector('#f-time'); const tv = tm ? tm.value : '';
+    P.k = v; renderPanel();
+    const n2 = $('#rpanel #f-note'); if (n2 && note) n2.value = note;
+    const t2 = $('#rpanel #f-time'); if (t2 && tv) t2.value = tv;
+  }
+}
+async function panelSave() {
+  const pe = $('#rpanel'); const P = S.panel; if (!pe || !P) return;
+  const k = P.k, it = ITEMS[k]; const f = readFields(pe, k);
+  if (it.f === 'text' && !f.note && P.photo) f.miss = null;
+  if (f.miss) return formErr(pe, f.miss);
+  let t = Date.now();
+  if (P.when === 'set') { t = readDT(pe); if (t == null) return formErr(pe, '시각을 확인해 주세요.'); if (t > Date.now() + 60000) return formErr(pe, '지금보다 뒤의 시각은 기록할 수 없어요.'); }
+  const btn = pe.querySelector('[data-act="psave"]'); btn.disabled = true;
+  if (P.photo) {
+    const pid = uid();
+    try { await Photos.save(pid, P.photo, { c: S.cid, d: dkey(t) }); f.v.photo = pid; }
+    catch (e) { btn.disabled = false; return formErr(pe, e && e.code === 'quota_exceeded' ? '사진을 저장할 공간이 부족해요. 사진을 빼고 저장하거나, 설정에서 기록을 내보낸 뒤 정리해 주세요.' : '사진을 저장하지 못했어요. 다시 시도하거나 사진을 빼고 저장해 주세요.'); }
+  }
+  stopDict(); S.panel = null; renderPanel();
+  doSave(k, t, f.v, f.note);
+}
+async function photoAi() {
+  const P = S.panel; if (!P || !P.photo || !AI.sample || S.busy.photo) return;
+  const upd = () => { const box = $('#rpanel [data-sec="pthumb"]'); if (box) box.innerHTML = pthumbHtml(); };
+  S.busy.photo = true; upd();
+  try {
+    const r = await aiPhotoFood(P.photo, P.k); const pe = $('#rpanel');
+    if (pe && S.panel === P) {
+      const food = r && typeof r.food === 'string' ? r.food.trim().slice(0, 200) : '';
+      const ta = pe.querySelector('#f-food'); if (ta && food) ta.value = ta.value.trim() ? ta.value.trim() + ', ' + food : food;
+      if (r && AMT.includes(r.amt)) $$('[data-chips="amt"] .chip', pe).forEach(c => c.setAttribute('aria-pressed', String(c.dataset.v === r.amt)));
+      toast(food || (r && AMT.includes(r.amt)) ? '토리가 사진을 보고 적었어요. 맞는지 확인해 주세요.' : '사진에서 음식을 알아보지 못했어요. 직접 적어 주세요.');
+    }
+  } catch (er) { toast(aiErr(er)); }
+  S.busy.photo = false; upd();
+}
+function catalogSheet() {
+  const cw = canWrite(S.cid); if (!cw.ok) return toast(cw.why);
+  openSheet(`<h2>${icon('plus')}무엇을 기록할까요?</h2>${Object.entries(GROUPS).map(([g, gl]) => `<div class="cat"><h3>${gl}</h3><div class="qgrid">${Object.entries(ITEMS).filter(([, it]) => it.g === g).map(([k, it]) => `<button class="qbtn g-${g}" data-act="rec" data-k="${k}"><span class="ic">${icon(it.ic)}</span>${esc(it.n)}</button>`).join('')}</div></div>`).join('')}`);
+}
+
+/* ===== 말·글로 기록 ===== */
+async function talkSend() {
+  const ta = $('#talk'); const text = ta.value.trim(); if (!text) return;
+  stopDict();
+  const ch = child(); const btn = $('[data-act="talk-send"]'); btn.disabled = true;
+  let parsed;
+  try {
+    if (!aiOff()) { try { parsed = fromParsed(await aiParse(text)); } catch (e) { parsed = localParse(text, ch); if (e && e.code === 'not_granted') aiErr(e); } }
+    else parsed = localParse(text, ch);
+  } finally { btn.disabled = false; }
+  if (!parsed.recs.length) {
+    if (parsed.question) { ta.value = ''; autoGrow(ta); go('tori'); ask(parsed.question); return; }
+    return toast('기록할 내용을 찾지 못했어요. 항목 버튼으로 남겨 주세요.');
+  }
+  const cw = canWrite(S.cid); if (!cw.ok) return toast(cw.why);
+  confirmSheet(parsed, text, () => { ta.value = ''; autoGrow(ta); });
+}
+function draftValHtml(d) {
+  const it = ITEMS[d.k]; const v = d.v || {};
+  if (it.f === 'amount') return `<div class="unit" style="margin-top:8px"><input type="number" data-f="ml" aria-label="양" inputmode="numeric" value="${v.ml ?? ''}" class="${v.ml == null && it.req ? 'need' : ''}" placeholder="양"><span>ml</span></div>${v.ml == null && it.req ? '<p class="needtxt" style="margin:4px 0 0">양을 적어 주세요.</p>' : ''}`;
+  if (it.f === 'temp') return `<div class="unit" style="margin-top:8px"><input type="number" data-f="c" aria-label="체온" inputmode="decimal" step="0.1" value="${v.c ?? ''}" class="${v.c == null ? 'need' : ''}" placeholder="체온"><span>℃</span><select data-f="site" aria-label="잰 곳" style="flex:0 0 112px;width:auto">${SITES.map(s => `<option ${(v.site || '겨드랑이') === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>`;
+  const d2 = desc({ k: d.k, v, note: '' }); return d2 ? `<p class="small" style="margin:6px 0 0">${esc(d2)}</p>` : '';
+}
+function confirmSheet(parsed, text, onDone) {
+  const ch = child(); const al = textAlerts(text, ch); const tk = todayKey();
+  const rows = parsed.recs.map((d, i) => {
+    const it = ITEMS[d.k]; const yest = d.t && dkey(d.t) !== tk;
+    return `<div class="recrow" data-i="${i}"><div class="hd"><span class="ic g-${it.g}">${icon(it.ic)}</span><b>${esc(it.n)}</b><button type="button" class="iconbtn" data-act="draft-del" data-i="${i}" aria-label="이 기록 빼기">${icon('x')}</button></div>
+<div class="row" style="flex-wrap:nowrap"><select data-f="day" aria-label="날짜" style="flex:0 0 84px;width:auto"><option value="0" ${yest ? '' : 'selected'}>오늘</option><option value="-1" ${yest ? 'selected' : ''}>어제</option></select><input type="time" data-f="time" aria-label="시각" value="${d.t ? hm(d.t) : ''}" class="${d.t ? '' : 'need'}" style="flex:1;width:auto;min-width:0"><button type="button" class="chip" data-act="draft-now">지금</button></div>
+${d.t ? '' : '<p class="needtxt" style="margin:4px 0 0">시간이 분명하지 않아요. 언제였는지 골라 주세요.</p>'}
+${draftValHtml(d)}${d.note ? `<p class="small" style="margin:6px 0 0">메모: ${esc(d.note)}</p>` : ''}</div>`;
+  }).join('');
+  const sh = openSheet(`<h2>${icon('sparkles')}이렇게 기록할까요?</h2>${al.length ? `<div class="col" style="margin-bottom:12px">${al.map(alertHtml).join('')}</div>` : ''}<p class="muted small" style="margin:0 0 10px">“${esc(text)}”</p>${rows}
+${parsed.question ? `<div class="watch" style="margin-bottom:12px">질문은 저장한 뒤 토리에게 물어볼게요: “${esc(parsed.question)}”</div>` : ''}
+<div class="sheetfoot"><button class="btn" data-act="close">취소</button><button class="btn primary" data-act="draft-save">모두 저장</button></div>`);
+  sh._ctx = { drafts: parsed.recs.slice(), question: parsed.question, onDone };
+}
+async function draftSave() {
+  const sh = sheetEl; const ctx = sh._ctx; const cid = S.cid; const ch = child(); const todo = []; let bad = false;
+  for (const row of $$('.recrow', sh)) {
+    const d = ctx.drafts[Number(row.dataset.i)]; if (!d) continue; const it = ITEMS[d.k];
+    const tm = row.querySelector('[data-f="time"]'); const off = Number(row.querySelector('[data-f="day"]').value);
+    if (!/^\d{1,2}:\d{2}/.test(tm.value)) { tm.classList.add('need'); bad = true; continue; }
+    const [h, m] = tm.value.split(':').map(Number); const base = new Date(keyToDate(todayKey()).getTime() + off * DAY + 3600000); base.setHours(h, m, 0, 0); const t = base.getTime();
+    if (t > Date.now() + 60000) { tm.classList.add('need'); bad = true; continue; }
+    const v = { ...d.v };
+    const ml = row.querySelector('[data-f="ml"]'); if (ml) { v.ml = ml.value === '' ? null : Number(ml.value); if (it.req && !(v.ml > 0)) { ml.classList.add('need'); bad = true; continue; } }
+    const c = row.querySelector('[data-f="c"]'); if (c) { v.c = c.value === '' ? null : Number(c.value); v.site = row.querySelector('[data-f="site"]').value; if (v.c == null || v.c < 34 || v.c > 43) { c.classList.add('need'); bad = true; continue; } }
+    todo.push({ k: d.k, t, v, note: d.note || '' });
+  }
+  if (bad) return formErr(sh, '노란 칸을 채워 주세요. 지금보다 뒤의 시각은 기록할 수 없어요.');
+  if (!todo.length) { closeSheet(); return; }
+  closeSheet(); const saved = []; const al = [];
+  try {
+    for (const r of todo) { saved.push(await saveRecord(cid, { ...r, src: 'talk' })); al.push(...afterAlerts(r.k, r.v, r.note, ch)); }
+    ctx.onDone && ctx.onDone();
+    if (al.length) showAlerts(sortAlerts(al));
+    else toast(`기록 ${saved.length}건을 저장했어요`, async () => { try { for (const s of saved) await setDel(cid, s.day, s.id, true); toast('되돌렸어요'); } catch (e) { toast(saveErr(e)); } });
+    if (ctx.question) { go('tori'); ask(ctx.question); }
+  } catch (e) { toast(saveErr(e)); }
+}
+
+/* ===== 아이·항목·파트너 ===== */
+function readKid(r) { const profile = {}; for (const k of ['likes', 'dislikes', 'temperament', 'habits', 'allergy', 'worries', 'goals']) profile[k] = txtVal(r, 'pf-' + k); return { name: txtVal(r, 'k-name'), birth: (r.querySelector('#k-birth') || {}).value || '', sex: chipVal(r, 'sex'), feeding: chipVal(r, 'feeding'), profile }; }
+function kidErr(k) { if (!k.name) return '아이 이름을 적어 주세요.'; if (!/^\d{4}-\d{2}-\d{2}$/.test(k.birth)) return '생년월일을 골라 주세요.'; if (k.birth > addDays(todayKey(), 300)) return '생년월일을 다시 확인해 주세요.'; return null; }
+async function submitOnb(f) {
+  const k = readKid(f); const err = kidErr(k); if (err) return formErr(f, err);
+  const pn = chipVal(f, 'pn') || '엄마'; const id = uid(); const btn = f.querySelector('[type=submit]'); btn.disabled = true;
+  try {
+    await Store.merge('meta', 'family', { parentName: pn });
+    await Store.put('children', id, { ...k, items: defaultItems(k.birth, k.feeding), order: Date.now(), at: Date.now() });
+    S.cid = id; LS.set('momoluna.cid', id); S.view = 'home'; refresh(true);
+  } catch (e) { btn.disabled = false; formErr(f, saveErr(e)); }
+}
+function kidSheet(edit, openProfile) {
+  const c = edit ? child() : {};
+  const sh = openSheet(`<h2>${icon('baby')}${edit ? esc(c.name) + ' 정보 고치기' : '아이 추가'}</h2><form id="kidf" novalidate>${kidFields(c)}<div class="sheetfoot"><button type="button" class="btn" data-act="close">취소</button><button class="btn primary" type="submit">저장</button></div></form>`);
+  sh._ctx = { edit, id: edit ? S.cid : null };
+  if (openProfile) sh.querySelector('details').open = true;
+}
+async function submitKid(f) {
+  const k = readKid(f); const err = kidErr(k); if (err) return formErr(f, err);
+  const { edit, id } = sheetEl._ctx;
+  try {
+    if (edit) { await Store.merge('children', id, { name: k.name, birth: k.birth, sex: k.sex, feeding: k.feeding, profile: k.profile, at: Date.now() }); closeSheet(); toast('저장했어요'); }
+    else { const nid = uid(); await Store.put('children', nid, { ...k, items: defaultItems(k.birth, k.feeding), order: Date.now(), at: Date.now() }); closeSheet(); S.cid = nid; LS.set('momoluna.cid', nid); refresh(true); toast(`${k.name}${jo(k.name, '을', '를')} 추가했어요`); }
+  } catch (e) { formErr(f, saveErr(e)); }
+}
+function itemsSheet() {
+  const ch = child(); const cur = new Set(itemsOf(ch));
+  openSheet(`<h2>${icon('list')}${esc(ch.name)}의 기록 메뉴</h2><p class="muted small" style="margin:0 0 8px">켠 메뉴만 홈 화면에 보여요. 잠들었어요·일어났어요는 '수면', 소변·대변은 '배변' 한 칸으로 묶여요. 메뉴를 꺼도 지금까지의 기록은 그대로 남아요.</p>
+${Object.entries(GROUPS).map(([g, gl]) => `<h3>${gl}</h3><div class="itemsel">${Object.entries(ITEMS).filter(([, it]) => it.g === g).map(([k, it]) => `<label><input type="checkbox" value="${k}" ${cur.has(k) ? 'checked' : ''}><span aria-hidden="true">${it.em}</span>${esc(it.n)}</label>`).join('')}</div>`).join('')}
+<div class="sheetfoot" style="margin-top:14px"><button class="btn" data-act="items-reset">나이에 맞게 추천</button><button class="btn primary" data-act="items-save">저장</button></div>`);
+}
+function partnerSheet(id) {
+  const p = id ? Store.data.partners[id] : { type: 'period', kids: [S.cid], start: todayKey() };
+  const sh = openSheet(`<h2>${icon('care')}${id ? '돌봄 파트너 고치기' : '돌봄 파트너 추가'}</h2><form id="pf" novalidate>
+<div class="field"><label for="p-name">이름(부르는 말)</label><input type="text" id="p-name" maxlength="20" value="${esc(p.name || '')}" placeholder="예: 외할머니, 김OO 선생님" autocomplete="off"></div>
+<div class="field"><span class="lab">관계</span>${chipsHtml('role', ROLES, p.role)}</div>
+<div class="field"><span class="lab">돌보는 아이</span><div class="itemsel">${kids().map(c => `<label><input type="checkbox" name="pk" value="${esc(c.id)}" ${(p.kids || []).includes(c.id) ? 'checked' : ''}>${esc(c.name)}</label>`).join('')}</div></div>
+<div class="field"><span class="lab">돌봄 방식</span><div class="chips" data-chips="ptype">${[['day', '하루'], ['period', '기간'], ['regular', '매주 정기']].map(([v, l]) => `<button type="button" class="chip" data-v="${v}" aria-pressed="${p.type === v}">${l}</button>`).join('')}</div></div>
+<div class="row" style="gap:8px;align-items:flex-start"><div class="field grow"><label for="p-start" data-lab-start>시작일</label><input type="date" id="p-start" value="${esc(p.start || '')}"></div><div class="field grow" data-show="period regular"><label for="p-end">끝나는 날 (선택)</label><input type="date" id="p-end" value="${esc(p.end || '')}"></div></div>
+<div class="field" data-show="regular"><span class="lab">요일</span><div class="chips" data-chips-multi="days">${WK.map((w, i) => `<button type="button" class="chip" data-v="${i}" aria-pressed="${(p.days || []).includes(i)}">${w}</button>`).join('')}</div></div>
+<div class="row" style="gap:8px;align-items:flex-start"><div class="field grow"><label for="p-from">오는 시간 (선택)</label><input type="time" id="p-from" value="${esc(p.from || '')}"></div><div class="field grow"><label for="p-to">가는 시간 (선택)</label><input type="time" id="p-to" value="${esc(p.to || '')}"></div></div>
+<div class="field"><label for="p-note">메모 (선택)</label><input type="text" id="p-note" maxlength="120" value="${esc(p.note || '')}"></div>
+<p class="disc" style="margin:0 0 8px">돌봄 기간에만 기록할 수 있어요. 기간이 아닐 때는 기록을 볼 수만 있어요.</p>
+<div class="sheetfoot">${id ? `<button type="button" class="btn danger" data-act="partner-del">${icon('trash')}빼기</button>` : `<button type="button" class="btn" data-act="close">취소</button>`}<button class="btn primary" type="submit">저장</button></div></form>`);
+  sh._ctx = { pid: id }; syncPtype();
+}
+function syncPtype() {
+  if (!sheetEl) return; const t = chipVal(sheetEl, 'ptype') || 'period';
+  $$('[data-show]', sheetEl).forEach(el => { el.hidden = !el.dataset.show.split(' ').includes(t); });
+  const l = sheetEl.querySelector('[data-lab-start]'); if (l) l.textContent = t === 'day' ? '날짜' : t === 'regular' ? '시작일 (선택)' : '시작일';
+}
+async function submitPartner(f) {
+  const name = txtVal(f, 'p-name'); const role = chipVal(f, 'role'); const ks = $$('input[name=pk]:checked', f).map(i => i.value); const type = chipVal(f, 'ptype');
+  const days = $$('[data-chips-multi="days"] .chip[aria-pressed="true"]', f).map(b => Number(b.dataset.v));
+  const start = f.querySelector('#p-start').value, end = f.querySelector('#p-end').value;
+  if (!name) return formErr(f, '이름을 적어 주세요.');
+  if (!ks.length) return formErr(f, '돌보는 아이를 골라 주세요.');
+  if (!type) return formErr(f, '돌봄 방식을 골라 주세요.');
+  if (type !== 'regular' && !start) return formErr(f, type === 'day' ? '날짜를 골라 주세요.' : '시작일을 골라 주세요.');
+  if (type === 'regular' && !days.length) return formErr(f, '요일을 골라 주세요.');
+  if (type !== 'day' && start && end && end < start) return formErr(f, '끝나는 날이 시작일보다 빨라요.');
+  const body = { name, role: role || '', kids: ks, type, start: start || '', end: type === 'day' ? '' : (end || ''), days: type === 'regular' ? days : [], from: f.querySelector('#p-from').value, to: f.querySelector('#p-to').value, note: txtVal(f, 'p-note'), at: Date.now() };
+  const { pid } = sheetEl._ctx;
+  try { if (pid) await Store.merge('partners', pid, body); else await Store.put('partners', uid(), body); closeSheet(); toast(`${name} 님을 저장했어요`); }
+  catch (e) { formErr(f, saveErr(e)); }
+}
+async function partnerDel(b) {
+  if (!b.dataset.armed) { b.dataset.armed = '1'; b.innerHTML = '한 번 더 누르면 빠져요'; b.classList.add('solid'); return; }
+  const { pid } = sheetEl._ctx; closeSheet();
+  try { await Store.remove('partners', pid); if (S.me.pid === pid) setMe({ role: 'parent' }); refresh(true); toast('돌봄 파트너에서 뺐어요. 남긴 기록은 그대로 있어요.'); } catch (e) { toast(saveErr(e)); }
+}
+function reqSheet(id) {
+  const p = Store.data.partners[id]; if (!p) return;
+  const sh = openSheet(`<h2>${icon('send')}${esc(p.name)} 님께 전달 요청</h2><p class="muted small" style="margin:0 0 10px">돌봄을 시작할 때 모닝 브리핑 맨 위에 보여요.</p><div class="field"><textarea class="in" id="r-text" maxlength="400" placeholder="예: 오늘 낮잠은 1시간만 재워 주세요. 오후 2시에 해열제 먹여 주세요.">${esc((p.req && p.req.text) || '')}</textarea></div><div class="sheetfoot"><button class="btn" data-act="close">취소</button><button class="btn primary" data-act="req-save">저장</button></div>`);
+  sh._ctx = { pid: id };
+}
+function endSheet() {
+  openSheet(`<h2>${icon('heart')}오늘 돌봄 마치기</h2><p class="muted" style="margin:0 0 10px">수고 많으셨어요. ${esc(parentName())}에게 남길 말이 있으면 적어 주세요.</p><div class="field"><textarea class="in" id="e-text" maxlength="400" placeholder="예: 오후에 콧물이 조금 났어요. 저녁 약은 아직이에요."></textarea></div><div class="sheetfoot"><button class="btn" data-act="close">취소</button><button class="btn coral" data-act="end-save">돌봄 마치기</button></div>`);
+}
+function settingsSheet() {
+  const par = me().role === 'parent'; const ch = child();
+  openSheet(`<h2>${icon('settings')}설정</h2>
+${par && ch ? `<div class="col" style="margin-bottom:14px"><button class="btn block primary" data-act="items">${icon('list')}${esc(ch.name)}의 기록 메뉴 넣고 빼기</button><button class="btn block" data-act="kid-edit">${icon('pencil')}${esc(ch.name)} 정보·육아 프로필</button><button class="btn block" data-act="kid-new">${icon('plus')}아이 추가</button></div>
+<div class="field"><label for="s-pn">부모 호칭</label><div class="row" style="flex-wrap:nowrap"><input type="text" id="s-pn" maxlength="10" value="${esc(parentName())}" style="flex:1;width:auto;min-width:0"><button class="btn" data-act="pn-save">저장</button></div></div>` : ''}
+${Store.mode === 'local' && !window.claude ? `<h3>백업</h3><p class="muted small" style="margin:0 0 8px">기록과 사진을 파일 하나로 받아 두고, 휴대폰을 바꿨을 때 불러올 수 있어요.</p><div class="row" style="margin-bottom:6px"><button class="btn" data-act="backup-save">${icon('download')}백업 받기</button><label class="btn"><input type="file" accept="application/json,.json" data-backup-in hidden>${icon('undo')}백업 불러오기</label></div>` : ''}
+<h3>기록 내보내기</h3><p class="muted small" style="margin:0 0 8px">모든 아이의 기록을 파일로 받아요. CSV는 엑셀에서 열 수 있어요.</p>
+<div class="row"><button class="btn" data-act="export" data-v="csv">${icon('download')}CSV</button><button class="btn" data-act="export" data-v="json">${icon('download')}JSON</button></div>
+<h3>저장 위치</h3><p class="muted small" style="margin:0">${NOLOGIN ? '로그인 없는 시험판이라 이 휴대폰(브라우저)에만 저장돼요. 다른 기기나 다른 사람과 공유되지 않고, 브라우저 데이터를 지우면 기록도 사라져요. 오래 남기려면 아래에서 내보내 두세요.' : Store.mode === 'db' ? (TRIAL ? 'Claude 저장소의 내 계정 공간에 저장돼요. 다른 테스터와 앱을 보낸 사람은 볼 수 없어요.' : 'Claude 저장소에 저장돼요. 이 앱을 공유받은 가족·선생님이 같은 기록을 함께 봐요.') : '시험용이라 이 기기에만 저장돼요.'} ${TRIAL ? '테스터용 시험판이에요.' : '지금은 가족 안에서 시험하는 시제품이에요.'}</p>
+<h3>안내</h3><p class="disc">${esc(DISCLAIMER)}</p><p class="disc">${esc(SOURCES)}</p>`);
+}
+const csvCell = s => { s = String(s ?? ''); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+async function exportData(kind) {
+  const ks = kids(); let data, filename;
+  if (kind === 'csv') {
+    const rows = [['아이', '날짜', '시간', '항목', '내용', '메모', '기록한 사람']];
+    for (const c of ks) for (const r of recordsOf(c.id).slice().reverse()) rows.push([c.name, dkey(r.t), hm(r.t), ITEMS[r.k] ? ITEMS[r.k].n : r.k, desc({ k: r.k, v: r.v, note: '' }), r.note || '', (r.by && r.by.name) || '']);
+    data = '﻿' + rows.map(r => r.map(csvCell).join(',')).join('\r\n'); filename = `toriya_records_${todayKey()}.csv`;
+  } else {
+    data = JSON.stringify({
+      app: '토리야', version: 1, exportedAt: new Date().toISOString(), parentName: parentName(),
+      children: ks.map(c => ({ id: c.id, name: c.name, birth: c.birth, sex: c.sex || null, feeding: c.feeding || null, items: c.items || [], profile: c.profile || {} })),
+      records: ks.flatMap(c => recordsOf(c.id).map(r => ({ child: c.name, id: r.id, time: new Date(r.t).toISOString(), k: r.k, item: ITEMS[r.k] ? ITEMS[r.k].n : r.k, v: r.v || {}, note: r.note || '', by: (r.by && r.by.name) || '' }))),
+      tori: ks.flatMap(c => toriList(c.id).map(e => ({ child: c.name, date: e.d, kind: e.kind, text: e.text || '', mission: e.mission || '', feedback: e.fb || null, question: e.q || '' }))),
+      partners: Object.values(Store.data.partners).filter(p => p && p.name).map(p => ({ name: p.name, role: p.role, type: p.type, start: p.start, end: p.end || null, days: p.days || [] }))
+    }, null, 2);
+    filename = `toriya_records_${todayKey()}.json`;
+  }
+  if (AI.downloads) { try { await AI.downloads.save({ filename, data }); toast('파일을 내려받았어요'); return; } catch (e) { if (e && e.code === 'declined') return; } }
+  if (Store.mode === 'local' && !window.claude) { try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: kind === 'csv' ? 'text/csv' : 'application/json' })); a.download = filename; document.body.appendChild(a); a.click(); a.remove(); toast('파일을 내려받았어요'); return; } catch (e) { } }
+  openSheet(`<h2>${icon('copy')}기록 복사하기</h2><p class="muted small">이 화면에서는 파일로 받을 수 없어요. 아래 내용을 복사해 메모장 등에 붙여 넣어 주세요.</p><textarea class="in copybox" readonly aria-label="내보낼 기록">${esc(data)}</textarea><div class="sheetfoot"><button class="btn" data-act="close">닫기</button><button class="btn primary" data-act="copy">복사</button></div>`);
+}
+
+/* ===== 토리 AI 동작 ===== */
+async function doMentor() {
+  const cid = S.cid; if (aiOff() || S.busy['m' + cid]) return; S.busy['m' + cid] = true; refresh();
+  try {
+    const v = await aiMentoring(cid) || {};
+    await saveTori(cid, { kind: 'daily', text: String(v.message || ''), points: Array.isArray(v.points) ? v.points.slice(0, 3).map(String) : [], mission: String(v.mission || ''), watch: String(v.watch || '') });
+  } catch (e) { toast(e && e.code && !['invalid_argument', 'quota_exceeded', 'resource_exhausted'].includes(e.code) ? aiErr(e) : (e && e.code ? saveErr(e) : aiErr(e))); }
+  finally { S.busy['m' + cid] = false; refresh(); }
+}
+async function doFb(b) {
+  const doc = b.dataset.doc, id = b.dataset.id; const T = Store.data.tori[doc]; if (!T) return;
+  const e = (T.list || {})[id] || {}; const fb = { ...(e.fb || {}) };
+  if (b.dataset.f === 'tried') { fb.tried = b.dataset.v; fb.effect = null; } else { fb.tried = 'yes'; fb.effect = b.dataset.v; }
+  fb.at = Date.now(); fb.by = byMe().name;
+  try { await Store.merge('tori', doc, { c: T.c, d: T.d, list: { [id]: { fb } } }); if (fb.effect || fb.tried === 'no') toast('고마워요. 다음 제안에 반영할게요.'); }
+  catch (err) { toast(saveErr(err)); }
+}
+async function doReport() {
+  const cid = S.cid, k = S.repDate; if (aiOff() || S.busy['r' + cid + k]) return;
+  S.busy['r' + cid + k] = true; S.streamRep = { cid, k, text: '' }; refresh();
+  const rs = recsOnDay(cid, k).slice().reverse();
+  const input = `${TORI_RULES}\n\n${k} 하루 기록을 보고 부모에게 하루 리포트를 써 줘.\n${childContext(cid)}\n[${k} 기록] ${rs.map(recLine).join('; ')}\n\n제목이나 기호 없이 문단 3개로: 첫 문단은 이날 하루 흐름을 2~3문장으로 요약. 둘째 문단은 '잘하고 있는 점' 한두 문장. 셋째 문단은 '내일 해볼 것' 한 가지. 기록이 없는 부분은 모른다고 말해.`;
+  try {
+    const r = await AI.sample(input, { modelTier: 'default', cache: false, onText: ({ text }) => { S.streamRep.text = text; const box = $('[data-sec="reptori"] .reportbox'); if (box) box.textContent = text; } });
+    await saveTori(cid, { kind: 'report', text: r.text }, k);
+  } catch (e) { toast(aiErr(e)); }
+  finally { S.busy['r' + cid + k] = false; S.streamRep = null; refresh(); }
+}
+async function doBrief() {
+  const m = me(); if (m.role !== 'partner' || aiOff() || S.busy.brief) return; S.busy.brief = true; refresh();
+  const ks = kids().filter(c => (m.p.kids || []).includes(c.id) && c.id === S.cid); const since = briefWindow(m.p);
+  const parts = ks.map(c => `[${c.name}, ${ageOf(c.birth).label}] ${recordsOf(c.id).filter(r => r.t >= since).slice().reverse().map(recLine).join('; ') || '기록 없음'}${c.profile && c.profile.allergy ? ' / 알레르기·주의: ' + c.profile.allergy : ''}`).join('\n');
+  const input = `${TORI_RULES}\n\n지금 돌봄을 시작하는 ${m.name}(${m.p.role || '돌봄 파트너'})에게 모닝 브리핑을 해 줘. 지금은 ${nowTxt()}. 아래는 ${dLabel(dkey(since))} ${hm(since)} 이후 기록이야.\n${parts}\n${m.p.req && m.p.req.text ? '[부모의 전달 요청] ' + m.p.req.text : ''}\n\n기호 없이 줄바꿈으로: 전달 요청이 있으면 맨 앞에. 그다음 아이별로 밤사이·오늘 아침 상태, 특이사항, 오늘 챙길 것을 짧게.`;
+  try { const r = await AI.sample(input, { modelTier: 'default', cache: false }); await saveTori(ks[0] ? ks[0].id : S.cid, { kind: 'brief', text: r.text }); }
+  catch (e) { toast(aiErr(e)); } finally { S.busy.brief = false; refresh(); }
+}
+function scrollEnd() { requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, document.body.scrollHeight))); }
+async function ask(q) {
+  const cid = S.cid; q = String(q || '').trim(); if (!q) return; const ch = child();
+  const msgs = (S.chat[cid] ||= []); const alerts = textAlerts(q, ch);
+  msgs.push({ role: 'user', content: q, alerts });
+  if (aiOff()) { msgs.push({ role: 'assistant', content: aiOffTxt(), off: true }); refresh(); scrollEnd(); return; }
+  const a = { role: 'assistant', content: '', think: true }; msgs.push(a); refresh(); scrollEnd();
+  const hist = []; for (let i = 0; i < msgs.length - 2; i++) { const m = msgs[i], n = msgs[i + 1]; if (m.role === 'user' && n && n.role === 'assistant' && !n.off && !n.err && n.content) { hist.push({ role: 'user', content: m.content }, { role: 'assistant', content: n.content }); i++; } }
+  const urgent = alerts.filter(x => x.lv !== 'watch');
+  const ctx = `${TORI_RULES}\n\n지금은 ${nowTxt()}. 아래 아이 기록과 프로필을 참고해서 부모 질문에 답해 줘. 6~10문장 안으로, 바로 해볼 수 있는 방법 위주로 말해.${urgent.length ? `\n[안전 규칙이 찾은 신호: ${urgent.map(x => x.t).join(', ')}] 답 맨 앞에서 ${urgent.some(x => x.lv === '119') ? '바로 119에 전화하라고' : '바로 응급실에 가거나 진료를 받으라고'} 안내해.` : ''}\n${childContext(cid)}\n\n부모 질문: ${q}`;
+  try {
+    const r = await AI.sample([...hist.slice(-6), { role: 'user', content: ctx }], { cache: false, modelTier: 'default', onText: ({ text }) => { a.think = false; a.content = text; const el = $(`[data-sec="chat"] [data-i="${msgs.indexOf(a)}"]`); if (el) { el.textContent = text; el.classList.remove('think'); } } });
+    a.content = r.text; a.think = false; saveTori(cid, { kind: 'qa', q, text: String(r.text).slice(0, 800) }).catch(() => { });
+  } catch (e) { a.think = false; a.err = true; a.content = (e && e.text) ? e.text + '\n\n(' + aiErr(e) + ')' : aiErr(e); }
+  refresh();
+}
+
+/* ===== 말로 입력 ===== */
+let dictTarget = null, dictBase = '', listening = false;
+const joinTxt = (a, b) => { a = (a || '').trimEnd(); b = (b || '').trim(); return a ? (b ? a + ' ' + b : a) : b; };
+function setupDictation() {
+  const d = AI.dict; document.body.classList.remove('nodict');
+  d.onPartial(({ text }) => { if (dictTarget) { dictTarget.value = joinTxt(dictBase, text); autoGrow(dictTarget); } });
+  d.onFinal(({ text }) => { if (dictTarget) { dictBase = joinTxt(dictBase, text); dictTarget.value = dictBase; autoGrow(dictTarget); } });
+  d.onState(({ state }) => { listening = state === 'listening'; dictStatus(state); $$('.mic').forEach(b => { const on = listening && dictTarget && b.dataset.for === dictTarget.id; b.classList.toggle('on', !!on); b.setAttribute('aria-label', on ? '말하기 멈추기' : '말로 입력'); }); });
+}
+function micClick(b) {
+  const d = AI.dict; if (!d) return;
+  if (listening) { d.stop().catch(() => { }); return; }
+  const ta = document.getElementById(b.dataset.for); if (!ta) return; dictTarget = ta; dictBase = ta.value;
+  let p; try { p = d.start(); } catch (e) { p = Promise.reject(e); }
+  Promise.resolve(p).catch(e => { if (e && e.code === 'not_granted') { AI.dict = null; document.body.classList.add('nodict'); toast('마이크 사용이 허용되지 않았어요. 글로 적어 주세요.'); } else if (e && e.code !== 'dismissed') toast('말로 입력을 시작하지 못했어요. 글로 적어 주세요.'); });
+}
+function dictStatus(state) {
+  $$('.dstat').forEach(p => { p.hidden = true; });
+  if (!dictTarget) return; const p = $(`[data-dstat="${dictTarget.id}"]`); if (!p) return;
+  if (state === 'listening') { p.textContent = '🎙 듣고 있어요… 다 말했으면 마이크를 한 번 더 눌러 주세요.'; p.hidden = false; }
+  else if (state === 'starting' || state === 'processing') { p.textContent = '받아 적는 중이에요…'; p.hidden = false; }
+  else if (dictTarget.value.trim()) { p.textContent = '✔ 받아 적었어요. 내용을 확인하고 저장해 주세요.'; p.hidden = false; }
+}
+function stopDict() { if (listening && AI.dict) AI.dict.stop().catch(() => { }); }
+function autoGrow(ta) { ta.style.height = 'auto'; ta.style.height = Math.min(140, ta.scrollHeight + 2) + 'px'; }
+
+/* ===== 버튼 처리 ===== */
+async function act(a, b) {
+  const sh = sheetEl;
+  switch (a) {
+    case 'nav': closeSheet(); stopDict(); S.panel = null; go(b.dataset.v); break;
+    case 'kid': stopDict(); S.panel = null; S.cid = b.dataset.id; LS.set('momoluna.cid', S.cid); refresh(true); break;
+    case 'tile': openTile(b.dataset.t); break;
+    case 'pclose': stopDict(); S.panel = null; renderPanel(); break;
+    case 'psave': panelSave(); break;
+    case 'pago': { const pe = $('#rpanel'); if (!pe) break; const t = new Date(Date.now() - Number(b.dataset.m) * 60000); pe.querySelector('#f-time').value = hm(t); const fd = pe.querySelector('#f-date'); if (fd) fd.value = dkey(t); break; }
+    case 'pphoto-del': if (S.panel) { S.panel.photo = null; const box = $('#rpanel [data-sec="pthumb"]'); if (box) box.innerHTML = ''; } break;
+    case 'pphoto-ai': photoAi(); break;
+    case 'more': S.more = !S.more; refresh(); break;
+    case 'install': { const ev = S.installEvt; if (!ev) break; S.installEvt = null; ev.prompt(); try { await ev.userChoice; } catch (e) { } renderBanners(); break; }
+    case 'install-hide': LS.set('momoluna.installHide', true); renderBanners(); break;
+    case 'open-external': location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); break;
+    case 'backup-save': backupSave(); break;
+    case 'backup-apply': if (sh && sh._backup) backupApply(sh._backup); break;
+    case 'tori-jump': { const t = $('[data-sec="tori"]'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); break; }
+    case 'trial-more': S.trialMore = true; renderBanners(); break;
+    case 'voice-open': { const vb = $('#vbox'); if (!vb) break; vb.hidden = false; b.hidden = true; if (AI.dict) micClick({ dataset: { for: 'talk' } }); else { const ta = $('#talk'); if (ta) ta.focus(); } break; }
+    case 'kid-new': if (parentOnly()) kidSheet(false); break;
+    case 'kid-edit': if (parentOnly()) kidSheet(true, S.view === 'tori'); break;
+    case 'settings': settingsSheet(); break;
+    case 'items': if (parentOnly()) itemsSheet(); break;
+    case 'items-reset': { const ch = child(); const def = new Set(defaultItems(ch.birth, ch.feeding)); $$('.itemsel input', sh).forEach(i => { i.checked = def.has(i.value); }); break; }
+    case 'items-save': { const ks = $$('.itemsel input:checked', sh).map(i => i.value); if (!ks.length) return toast('하나 이상 골라 주세요.'); closeSheet(); try { await Store.merge('children', S.cid, { items: ks }); toast('기록 항목을 바꿨어요'); } catch (e) { toast(saveErr(e)); } break; }
+    case 'rec': startRecord(b.dataset.k); break;
+    case 'rec-any': catalogSheet(); break;
+    case 'when-now': { const k = b.dataset.k; if (ITEMS[k].quick) { closeSheet(); doSave(k, Date.now(), {}, ''); } else detailSheet(k, { t: Date.now() }, false); break; }
+    case 'when-set': timeSheet(b.dataset.k); break;
+    case 'ago': { const t = new Date(Date.now() - Number(b.dataset.m) * 60000); sh.querySelector('#f-time').value = hm(t); const y = dkey(t) !== todayKey(); $$('[data-chips="day"] .chip', sh).forEach(c => c.setAttribute('aria-pressed', String((c.dataset.v === '-1') === y))); break; }
+    case 'time-next': { const k = b.dataset.k; const t = readDT(sh); if (t == null) return formErr(sh, '시각을 골라 주세요.'); if (t > Date.now() + 60000) return formErr(sh, '지금보다 뒤의 시각은 기록할 수 없어요.'); if (ITEMS[k].quick) { closeSheet(); doSave(k, t, {}, ''); } else detailSheet(k, { t }, false); break; }
+    case 'bump': { const el = sh.querySelector('#f-ml'); el.value = Math.max(0, (Number(el.value) || 0) + Number(b.dataset.d)); break; }
+    case 'save': onSave(); break;
+    case 'del': onDel(b); break;
+    case 'close': closeSheet(); break;
+    case 'edit': openEdit(b.dataset.day, b.dataset.id); break;
+    case 'filter': S.recFilter = b.dataset.v; refresh(); break;
+    case 'more': S.recDays += 7; refresh(); break;
+    case 'mic': micClick(b); break;
+    case 'talk-send': talkSend(); break;
+    case 'ask-send': { const ta = $('#ask'); stopDict(); const q = ta.value; ta.value = ''; autoGrow(ta); ask(q); break; }
+    case 'ask-s': ask(b.dataset.q); break;
+    case 'mentor': doMentor(); break;
+    case 'fb': doFb(b); break;
+    case 'report-ai': doReport(); break;
+    case 'brief-ai': doBrief(); break;
+    case 'rep-prev': S.repDate = addDays(S.repDate || todayKey(), -1); refresh(); break;
+    case 'rep-next': if ((S.repDate || todayKey()) < todayKey()) { S.repDate = addDays(S.repDate, 1); refresh(); } break;
+    case 'metric': S.repMetric = b.dataset.v; refresh(); break;
+    case 'who': setMe(b.dataset.v ? { role: 'partner', pid: b.dataset.v } : { role: 'parent' }); S.careSeg = 'brief'; S.view = 'care'; refresh(true); toast(b.dataset.v ? `${Store.data.partners[b.dataset.v].name} 님으로 바꿨어요` : `${parentName()}${ro(parentName())} 바꿨어요`); break;
+    case 'seg': S.careSeg = b.dataset.v; refresh(); break;
+    case 'partner-new': partnerSheet(null); break;
+    case 'partner-edit': partnerSheet(b.dataset.id); break;
+    case 'partner-del': partnerDel(b); break;
+    case 'partner-req': reqSheet(b.dataset.id); break;
+    case 'req-save': { const { pid } = sh._ctx; const text = txtVal(sh, 'r-text'); closeSheet(); try { await Store.merge('partners', pid, { req: { text, at: Date.now(), by: parentName() } }); toast(text ? '전달 요청을 남겼어요' : '전달 요청을 지웠어요'); } catch (e) { toast(saveErr(e)); } break; }
+    case 'care-end': endSheet(); break;
+    case 'care-start': { const m = me(); try { await Store.merge('partners', m.pid, { lastStart: Date.now() }); toast('돌봄을 시작했어요. 오늘도 잘 부탁드려요.'); } catch (e) { toast(saveErr(e)); } break; }
+    case 'end-save': { const m = me(); const text = txtVal(sh, 'e-text'); closeSheet(); try { await Store.merge('partners', m.pid, { lastEnd: Date.now(), lastNote: { text, at: Date.now() } }); toast('오늘 돌봄을 마쳤어요. 수고하셨어요.'); } catch (e) { toast(saveErr(e)); } break; }
+    case 'pn-save': { const v = txtVal(sh, 's-pn'); if (!v) return; try { await Store.merge('meta', 'family', { parentName: v }); toast('부모 호칭을 바꿨어요'); } catch (e) { toast(saveErr(e)); } break; }
+    case 'export': exportData(b.dataset.v); break;
+    case 'copy': { const ta = sh.querySelector('textarea'); try { await navigator.clipboard.writeText(ta.value); toast('복사했어요'); } catch (e) { ta.focus(); ta.select(); toast('선택한 내용을 복사해 주세요.'); } break; }
+    case 'draft-del': { const i = Number(b.dataset.i); sh._ctx.drafts[i] = null; b.closest('.recrow').remove(); if (!$$('.recrow', sh).length) closeSheet(); break; }
+    case 'draft-now': { const row = b.closest('.recrow'); const tm = row.querySelector('[data-f="time"]'); tm.value = hm(Date.now()); tm.classList.remove('need'); row.querySelector('[data-f="day"]').value = '0'; const n = row.querySelector('.needtxt'); if (n && /시간/.test(n.textContent)) n.remove(); break; }
+    case 'draft-save': draftSave(); break;
+  }
+}
+document.addEventListener('click', e => {
+  const chip = e.target.closest('[data-chips] .chip');
+  if (chip) { const g = chip.parentElement; const was = chip.getAttribute('aria-pressed') === 'true'; const must = ['ptype', 'pn', 'day', 'site', 'sub', 'pwhen'].includes(g.dataset.chips); g.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', 'false')); if (!was || must) chip.setAttribute('aria-pressed', 'true'); if (g.dataset.chips === 'ptype') syncPtype(); if (g.dataset.chips === 'sub' || g.dataset.chips === 'pwhen') panelChip(g.dataset.chips, chip.dataset.v); return; }
+  const mc = e.target.closest('[data-chips-multi] .chip');
+  if (mc) { mc.setAttribute('aria-pressed', mc.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); return; }
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  act(b.dataset.act, b);
+});
+document.addEventListener('change', async e => {
+  const inp = e.target; if (inp.matches && inp.matches('[data-backup-in]')) { const f = inp.files && inp.files[0]; inp.value = ''; if (f) backupLoad(f); return; }
+  if (!inp.matches || !inp.matches('[data-photo-in]')) return;
+  const file = inp.files && inp.files[0]; inp.value = ''; if (!file || !S.panel) return;
+  if (file.type && !/^image\//.test(file.type)) return toast('사진 파일을 골라 주세요.');
+  try { const d = await shrinkPhoto(file); if (!PHOTO_RE.test(d)) throw new Error('bad'); if (!S.panel) return; S.panel.photo = d; const box = $('#rpanel [data-sec="pthumb"]'); if (box) box.innerHTML = pthumbHtml(); }
+  catch (er) { toast('사진을 불러오지 못했어요. 다른 사진으로 해 보세요.'); }
+});
+document.addEventListener('submit', e => { e.preventDefault(); const f = e.target; if (f.id === 'onb') submitOnb(f); else if (f.id === 'kidf') submitKid(f); else if (f.id === 'pf') submitPartner(f); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && sheetEl) closeSheet();
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229 && e.target.matches && e.target.matches('#talk,#ask')) { e.preventDefault(); act(e.target.id === 'talk' ? 'talk-send' : 'ask-send', e.target); }
+});
+document.addEventListener('input', e => { if (e.target.matches && e.target.matches('.talk textarea')) autoGrow(e.target); if (e.target.classList && e.target.classList.contains('need') && e.target.value) e.target.classList.remove('need'); });
+
+/* ===== 시작 ===== */
+function setupPwa() {
+  if (!PWA) return;
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) navigator.serviceWorker.register('sw.js').catch(() => { });
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); S.installEvt = e; renderBanners(); });
+  window.addEventListener('appinstalled', () => { S.installEvt = null; renderBanners(); toast('토리야를 설치했어요. 홈 화면 아이콘으로 열어 주세요.'); });
+}
+async function backupSave() {
+  const photos = {};
+  for (const k of Object.keys(localStorage)) if (k.startsWith('momoluna.photo.')) { const v = LS.get(k, null); if (typeof v === 'string' && PHOTO_RE.test(v)) photos[k.slice(15)] = v; }
+  const data = JSON.stringify({ app: '토리야', kind: 'backup', version: 1, at: new Date().toISOString(), data: Store.data, photos });
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' })); a.download = `toriya_backup_${todayKey()}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('백업 파일을 받았어요. 안전한 곳에 보관해 주세요.'); }
+  catch (e) { toast('백업 파일을 만들지 못했어요.'); }
+}
+async function backupLoad(file) {
+  let j; try { j = JSON.parse(await file.text()); } catch (e) { return toast('백업 파일을 읽지 못했어요.'); }
+  if (!j || j.app !== '토리야' || j.kind !== 'backup' || !j.data || typeof j.data.children !== 'object') return toast('토리야 백업 파일이 아니에요.');
+  const n = Object.values(j.data.children || {}).filter(c => c && c.name && !c.del).length;
+  const sh = openSheet(`<h2>${icon('alert')}백업 불러오기</h2><p>${esc(String(j.at || '').slice(0, 10))}에 만든 백업이에요 (아이 ${n}명).</p><p class="needtxt">지금 이 휴대폰에 있는 기록은 백업 내용으로 바뀌어요. 지금 기록이 필요하면 먼저 '백업 받기'를 해 두세요.</p><div class="sheetfoot"><button class="btn" data-act="close">취소</button><button class="btn primary" data-act="backup-apply">불러오기</button></div>`);
+  sh._backup = j;
+}
+function backupApply(j) {
+  for (const k of COLS) Store.data[k] = (j.data[k] && typeof j.data[k] === 'object') ? j.data[k] : {};
+  if (!Store.saveLocal()) { Store.loadLocal(); closeSheet(); refresh(true); return toast('저장 공간이 부족해서 불러오지 못했어요.'); }
+  let bad = 0; for (const [id, v] of Object.entries(j.photos || {})) { if (/^[a-z0-9]+$/i.test(id) && typeof v === 'string' && PHOTO_RE.test(v)) { if (!LS.set('momoluna.photo.' + id, v)) bad++; } }
+  Photos.cache = {}; closeSheet(); S.cid = null; refresh(true);
+  toast(bad ? `불러왔어요. 저장 공간이 부족해 사진 ${bad}장은 빠졌어요.` : '백업을 불러왔어요.');
+}
+function boot() {
+  setupPwa();
+  document.body.classList.add('nodict');
+  $('#app').innerHTML = `<header class="top"><div class="toprow"><div class="logo"><img src="${FACE}" alt="">토리야${TRIAL ? '<span class="trialtag">시험판</span>' : ''}</div>${TRIAL ? '' : '<claude-share></claude-share>'}<button class="iconbtn" data-act="settings" aria-label="설정">${icon('settings')}</button></div><div class="kids" id="kids"></div></header><div id="banners"></div><main id="main"></main>`;
+  Store.onChange = () => refresh();
+  render();
+  Store.init();
+  AI.init();
+  setInterval(() => { if (!sheetEl && document.visibilityState === 'visible' && !document.activeElement.matches('textarea,input')) refresh(); }, 60000);
+}
+boot();
+
+}
+</script>
+</body>
+</html>

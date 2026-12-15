@@ -1,0 +1,17 @@
+{
+  "name": "토리야",
+  "short_name": "토리야",
+  "description": "우리 아이의 하루를 쉽게 기록하는 육아 앱 (시험판)",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F8F2EA",
+  "theme_color": "#F8F2EA",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
